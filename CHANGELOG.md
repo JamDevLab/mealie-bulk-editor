@@ -1,0 +1,17 @@
+# Changelog
+
+**English** · [Deutsch](CHANGELOG.de.md)
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Selection mode in Mealie's recipe overview: select recipes by clicking their cards, or all loaded cards at once.
+- Add or remove a category or tag for all selected recipes, delete them after a confirmation.
+- "Edit" and "Delete" in each recipe card's ⋮ menu.
+- Self-test in the popup: connection, token, Mealie version and recognised recipe cards.
+- English and German user interface, Chrome and Firefox.
+
+[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/commits/main

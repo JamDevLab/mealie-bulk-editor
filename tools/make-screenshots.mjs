@@ -1,0 +1,177 @@
+// Screenshots with demo data, in English and German, and a smoke test of the content script.
+// Output: docs/screenshots/{en,de}/{overview,menu,popup,settings}.png. Usage: node tools/make-screenshots.mjs
+// The overview is a small imitation of Mealie's recipe overview (same link and Vuetify class structure the
+// content script relies on); the real Mealie is tested in CI by tools/integration.mjs.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { launch, ROOT } from "./chrome.mjs";
+
+const DEMO = {
+    en: { recipes: ["Potato Curry", "Tomato Soup", "Lemon Pasta", "Veggie Chili", "Pancakes", "Greek Salad", "Lentil Stew", "Banana Bread"],
+        tags: ["Curry", "One pot", "Winter"], categories: ["Breakfast", "Main course", "Vegetarian"], pick: "Main course",
+        menu: ["Download", "Add to meal plan", "Share"] },
+    de: { recipes: ["Kartoffelcurry", "Tomatensuppe", "Zitronenpasta", "Gemüsechili", "Pfannkuchen", "Griechischer Salat", "Linseneintopf", "Bananenbrot"],
+        tags: ["Curry", "Eintopf", "Winter"], categories: ["Frühstück", "Hauptgericht", "Vegetarisch"], pick: "Hauptgericht",
+        menu: ["Herunterladen", "Zum Essensplan", "Teilen"] },
+};
+const COLORS = ["#c8553d", "#e0a458", "#f2d0a4", "#8fae5d", "#d68c45", "#6a994e", "#a5673f", "#e9c46a"];
+const slugify = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-");
+
+// Imitation of Mealie's overview: <a class="v-card" href="/g/home/r/<slug>"> cards with a ⋮ button that opens
+// a Vuetify-like menu (.v-overlay--active .v-list .v-list-item).
+function overview(demo) {
+    const cards = demo.recipes.map((name, i) => `
+        <a class="v-card" href="/g/home/r/${slugify(name)}">
+            <div class="img" style="background:${COLORS[i]}"></div>
+            <div class="v-card-title">${name}</div>
+            <div class="v-card-actions"><span class="stars">★★★★☆</span><button aria-label="menu">⋮</button></div>
+        </a>`).join("");
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        body { margin: 0; font-family: "Noto Sans", "DejaVu Sans", sans-serif; background: #f4f1ec; color: #222; }
+        .top { height: 56px; background: #e58325; color: #fff; display: flex; align-items: center; padding: 0 24px; font-size: 20px; font-weight: 600; }
+        .search { margin: 20px 24px 0; height: 44px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 20px 24px 140px; }
+        .v-card { position: relative; display: block; background: #fff; border-radius: 8px; overflow: hidden; color: inherit; text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+        .img { height: 120px; }
+        .v-card-title { padding: 10px 14px 0; font-size: 17px; }
+        .v-card-actions { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 6px 14px; color: #e58325; }
+        .v-card-actions button { border: 0; background: none; font-size: 20px; cursor: pointer; color: #555; }
+        .v-overlay--active { position: absolute; z-index: 10; }
+        .v-list { background: #fff; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 6px 0; min-width: 210px; }
+        .v-list-item { display: flex; gap: 12px; padding: 9px 16px; cursor: pointer; font-size: 15px; }
+        .v-list-item__prepend { width: 20px; color: #666; }
+        </style></head><body>
+        <div class="top">Mealie</div><div class="search"></div><div class="grid">${cards}</div>
+        <div class="v-overlay-container"></div>
+        <script>
+            // Like Vuetify: the ⋮ button opens a menu in the overlay container and does not follow the card link.
+            document.addEventListener("click", event => {
+                const button = event.target.closest(".v-card button");
+                document.querySelector(".v-overlay-container").replaceChildren();
+                if (!button) return;
+                event.preventDefault();
+                const r = button.getBoundingClientRect();
+                const menu = document.createElement("div");
+                menu.className = "v-overlay v-overlay--active v-menu";
+                menu.style.left = (r.right - 210 + scrollX) + "px";
+                menu.style.top = (r.bottom + scrollY) + "px";
+                menu.innerHTML = '<div class="v-list">' + ${JSON.stringify(demo.menu)}.map(t =>
+                    '<div class="v-list-item"><div class="v-list-item__prepend">◦</div><div class="v-list-item-title">' + t + '</div></div>').join("") + '</div>';
+                document.querySelector(".v-overlay-container").append(menu);
+            });
+        </script></body></html>`;
+}
+
+const server = http.createServer((req, res) => {
+    const url = new URL(req.url, "http://x");
+    const lang = url.searchParams.get("lang");
+    if (url.pathname === "/g/home") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(overview(DEMO[lang]));
+        return;
+    }
+    const file = path.join(ROOT, decodeURIComponent(url.pathname));
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404).end();
+        return;
+    }
+    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png" };
+    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" }).end(fs.readFileSync(file));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// Fake chrome.* API and Mealie API, evaluated in the page before the extension scripts.
+const mock = (lang, messages, demo) => `(() => {
+    const messages = ${JSON.stringify(messages)};
+    const demo = ${JSON.stringify(demo)};
+    const organizer = name => ({ id: name, name, slug: name.toLowerCase() });
+    Object.defineProperty(window, "chrome", { configurable: true, value: {
+        i18n: { getUILanguage: () => "${lang}", getMessage: (key, subs = []) => (messages[key]?.message ?? "").replace(/\\$(\\d)/g, (_, n) => subs[n - 1] ?? "") },
+        storage: { local: { get: async () => ({ mealieUrl: "${base}", mealieToken: "demo-token" }), set: async () => {} } },
+        runtime: { onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
+        tabs: { query: async () => [{ id: 1, url: "${base}/g/home" }], sendMessage: async () => ({ cards: demo.recipes.length }), create: () => {} },
+        permissions: { request: async () => true },
+        scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {} },
+    } });
+    window.confirm = () => true;
+    window.__patches = [];
+    const json = body => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
+    window.fetch = async (url, options = {}) => {
+        url = new URL(url);
+        if (url.pathname.endsWith("/organizers/tags")) return json({ items: demo.tags.map(organizer) });
+        if (url.pathname.endsWith("/organizers/categories")) return json({ items: demo.categories.map(organizer) });
+        if (url.pathname.endsWith("/app/about")) return json({ version: "v3.32.0" });
+        if (url.pathname.endsWith("/users/self")) return json({ groupSlug: "home" });
+        if (options.method === "PATCH") { window.__patches.push([url.pathname, JSON.parse(options.body)]); return json({}); }
+        if (url.pathname.endsWith("/api/recipes")) {
+            const slugs = [...url.searchParams.get("queryFilter").matchAll(/"([^"]+)"/g)].map(m => m[1]);
+            return json({ items: slugs.map(slug => ({ slug, name: slug, tags: [], recipeCategory: [] })) });
+        }
+        return json({});
+    };
+})();`;
+
+const chrome = await launch();
+const waitFor = async (expression, what) => {
+    for (let i = 0; i < 80; i++) {
+        if (await chrome.eval(expression).catch(() => false)) return;
+        await chrome.sleep(100);
+    }
+    throw new Error(`Timed out waiting for: ${what}`);
+};
+const bar = `document.getElementById("mealie-bulk-editor").shadowRoot`;
+try {
+    for (const lang of ["en", "de"]) {
+        const messages = JSON.parse(fs.readFileSync(path.join(ROOT, `_locales/${lang}/messages.json`), "utf8"));
+        const demo = DEMO[lang];
+        const out = name => path.join(ROOT, `docs/screenshots/${lang}/${name}.png`);
+        const source = file => fs.readFileSync(path.join(ROOT, "src", file), "utf8");
+
+        await chrome.cdp("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
+        await chrome.cdp("Page.navigate", { url: `${base}/g/home?lang=${lang}` });
+        await waitFor(`document.querySelectorAll(".v-card").length === 8`, "demo cards");
+        await chrome.eval(mock(lang, messages, demo));
+        await chrome.eval(source("bulk.js"));
+        await chrome.eval(source("content.js"));
+        await waitFor(`!!document.getElementById("mealie-bulk-editor")`, "bar");
+        assert.equal(await chrome.eval(`MealieBulk.findCards(document).length`), 8, "all demo cards found");
+
+        // Select three recipes and add a category.
+        await chrome.eval(`${bar}.getElementById("open").click()`);
+        await waitFor(`${bar}.querySelectorAll("#organizer option").length === 7`, "organizers");
+        for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
+        assert.equal(await chrome.eval(`location.pathname`), "/g/home", "selecting does not navigate");
+        assert.equal(await chrome.eval(`document.querySelectorAll("a[data-mbe-selected]").length`), 3);
+        await chrome.eval(`(() => { const s = ${bar}.getElementById("organizer"); s.value = "categories:${demo.pick}"; s.dispatchEvent(new Event("change")); })()`);
+        await chrome.eval(`${bar}.getElementById("add").click()`);
+        await waitFor(`/✅/.test(${bar}.getElementById("status").textContent)`, "add finished");
+        const patches = await chrome.eval(`window.__patches`);
+        assert.equal(patches.length, 3, "one PATCH per selected recipe");
+        assert.deepEqual(patches[0][1], { recipeCategory: [{ id: demo.pick, name: demo.pick, slug: demo.pick.toLowerCase() }] });
+        await chrome.screenshot(out("overview"), 1100, 700);
+
+        // ⋮ menu with Edit and Delete.
+        await chrome.eval(`${bar}.getElementById("close").click()`);
+        await chrome.eval(`document.querySelectorAll(".v-card button")[1].click()`);
+        await waitFor(`document.querySelectorAll("[data-mbe-item]").length === 2`, "menu items");
+        await chrome.screenshot(out("menu"), 1100, 700);
+
+        for (const [page, name, width] of [["popup", "popup", 324], ["options", "settings", 460]]) {
+            const { identifier } = await chrome.cdp("Page.addScriptToEvaluateOnNewDocument", { source: mock(lang, messages, demo) });
+            await chrome.cdp("Emulation.setDeviceMetricsOverride", { width, height: 100, deviceScaleFactor: 2, mobile: false });
+            await chrome.cdp("Page.navigate", { url: `${base}/src/${page}.html` });
+            await chrome.sleep(800);
+            if (page === "options") await chrome.eval(`document.getElementById("url").value = "http://mealie.local:9000"; document.getElementById("token").value = "demo-token"`);
+            const height = await chrome.eval(`Math.ceil(document.documentElement.scrollHeight)`);
+            await chrome.screenshot(out(name), width, height, 2);
+            await chrome.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+        }
+    }
+    console.log("Smoke test passed.");
+} finally {
+    chrome.close();
+    server.close();
+}
+process.exit();
