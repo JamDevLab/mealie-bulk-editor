@@ -20,9 +20,10 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 
 ## Features
 
-- Click *☑ Select* at the bottom right of the overview, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipe slugs, so it stays while Mealie redraws the page during scrolling and even survives a reload. Together with Mealie's own filters you can, for example, give all recipes without a category one in a few clicks.
+- Click *☑ Select* at the top right of the overview, below *Log out*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipe slugs, so it stays while Mealie redraws the page during scrolling and even survives a reload. Together with Mealie's own filters you can, for example, give all recipes without a category one in a few clicks.
 - Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name. *⇩ Take over* ticks the categories and tags that the selected recipes already have, so you can copy them from one recipe (or several) to others.
 - While you select, every card shows its categories under the title, filled in Mealie's primary colour so they differ from the tag chips. The row is one line high, so all cards keep the same height. In the settings you can show the categories all the time.
+- You can drag the action bar by its first row, for example to the left edge so it does not cover the recipes, and resize it at its bottom right corner. The browser remembers position and size; a double-click on the first row resets them.
 - *Delete* removes all selected recipes after a confirmation that lists their names.
 - The ⋮ menu of every recipe card gets *Edit* and *Delete*, in Mealie's own menu style.
 - The popup runs a self-test: connection, token, Mealie version and how many recipe cards it recognises on the page.
@@ -41,7 +42,7 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 
 1. Install the extension in Firefox or Chrome (see [Installation](#installation)).
 2. Create an API token in Mealie and enter it with your Mealie address in the extension's settings (see [Setup](#setup)).
-3. Reload your Mealie recipe overview, click *☑ Select* at the bottom right, select recipes and choose an action.
+3. Reload your Mealie recipe overview, click *☑ Select* at the top right, select recipes and choose an action.
 
 ## Installation
 
@@ -74,7 +75,7 @@ For an update, replace the folder's contents with the new `.zip`, click the relo
 2. Click the extension icon, then *Settings* (or in Firefox: `about:addons` → the extension → *Settings*).
 3. Enter your Mealie address exactly as it appears in the browser's address bar, for example `http://mealie.local:9000`, and paste the token.
 4. Click *Save*. The browser asks whether the extension may access this address; allow it, or the extension cannot run on your Mealie pages.
-5. Reload the Mealie page. The *☑ Select* button appears at the bottom right of the recipe overview.
+5. Reload the Mealie page. The *☑ Select* button appears at the top right of the recipe overview, below *Log out*.
 
 | Setting | Meaning |
 |---|---|

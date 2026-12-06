@@ -46,7 +46,7 @@ function overview(demo) {
         .recipe-card-tags { padding: 4px 16px 0; min-height: 4px; }
         .v-chip { display: inline-flex; padding: 0 8px; border-radius: 4px; background: #007a99; color: #fff; font-size: 12px; line-height: 22px; }
         </style></head><body>
-        <div class="top">Mealie</div><div class="search"></div><div class="grid">${cards}</div>
+        <div class="top v-app-bar">Mealie</div><div class="search"></div><div class="grid">${cards}</div>
         <div class="v-overlay-container"></div>
         <script>
             // Like Vuetify: the ⋮ button opens a menu in the overlay container and does not follow the card link.
@@ -172,6 +172,16 @@ try {
         await waitFor(`/✅/.test(${bar}.getElementById("status").textContent)`, "add finished");
         const patches = await chrome.eval(`window.__patches`);
         assert.equal(patches.length, 3, "one PATCH per selected recipe");
+        // Drag the bar by its first row to the bottom left; the position is remembered.
+        const grip = await chrome.eval(`(() => { const r = ${bar}.getElementById("grip").getBoundingClientRect(); return { x: r.x + 4, y: r.y + 6 }; })()`);
+        const mouse = (type, x, y) => chrome.cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+        await mouse("mousePressed", grip.x, grip.y);
+        await mouse("mouseMoved", grip.x - 120, grip.y - 20);
+        await mouse("mouseMoved", 30, 700 - 240);
+        await mouse("mouseReleased", 30, 700 - 240);
+        assert.ok(await chrome.eval(`${bar}.getElementById("bar").classList.contains("placed")`), "bar was moved");
+        assert.ok(JSON.parse(await chrome.eval(`localStorage.getItem("mealieBulkEditor.layout")`)).left < 40, "position stored");
+        assert.ok(await chrome.eval(`${bar}.getElementById("open").style.top === "64px"`), "Select button below the header");
         const org = name => ({ id: name, name, slug: name.toLowerCase() });
         assert.deepEqual(patches[0][1], { recipeCategory: [org(demo.pick), org(demo.categories[2])], tags: [org(demo.tags[1])] });
         await waitFor(`document.querySelectorAll("[data-mbe-cats] .v-chip").length >= 4`, "category chips styled like Mealie's");

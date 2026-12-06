@@ -143,10 +143,17 @@
         <style>
             :host { all: initial; color-scheme: light dark; }
             * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
-            #open, #bar { position: fixed; z-index: 2147483000; bottom: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
-            #open { right: 16px; }
-            #bar { left: 50%; transform: translateX(-50%); width: min(780px, calc(100vw - 16px));
+            #open, #bar { position: fixed; z-index: 2147483000; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+            #open { right: 16px; top: 56px; }
+            /* Native resize handle at the bottom right; the first row is the drag handle. */
+            #bar { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(780px, calc(100vw - 16px));
+                   min-width: 320px; min-height: 110px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
+                   resize: both; overflow: auto; display: flex; flex-direction: column;
                    background: #fff; color: #222; border-radius: 10px; padding: 10px; }
+            #bar.placed { transform: none; bottom: auto; }
+            #bar.sized #picker { flex: 1 1 auto; max-height: none; }
+            .row:first-child { cursor: move; touch-action: none; user-select: none; }
+            #grip { opacity: .5; font-size: 16px; }
             .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
             .row:first-child { margin-top: 0; }
             #count { flex: 1; font-weight: 600; }
@@ -172,6 +179,7 @@
         <button id="open"></button>
         <div id="bar" role="region" hidden>
             <div class="row">
+                <span id="grip" aria-hidden="true">⠿</span>
                 <span id="count"></span>
                 <button id="all" class="secondary"></button>
                 <button id="none" class="secondary"></button>
@@ -201,6 +209,66 @@
     $("bar").setAttribute("aria-label", msg("extName"));
     document.body.append(host);
 
+    // Position and size of the bar, remembered in this browser (localStorage of the Mealie site).
+    // Drag the first row to move it, the bottom right corner to resize it, double-click the first row to reset.
+    const LAYOUT = "mealieBulkEditor.layout";
+    const barEl = $("bar");
+    const handle = barEl.querySelector(".row");
+    const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+    function place(left, top) {
+        barEl.classList.add("placed");
+        barEl.style.left = `${clamp(left, 0, innerWidth - barEl.offsetWidth)}px`;
+        barEl.style.top = `${clamp(top, 0, innerHeight - 40)}px`;
+    }
+    function saveLayout() {
+        try {
+            const placed = barEl.classList.contains("placed");
+            localStorage.setItem(LAYOUT, JSON.stringify({
+                left: placed ? parseFloat(barEl.style.left) : null,
+                top: placed ? parseFloat(barEl.style.top) : null,
+                width: barEl.style.width || null,
+                height: barEl.style.height || null,
+            }));
+        } catch { /* storage blocked: the layout just is not remembered */ }
+    }
+    function restoreLayout() {
+        let layout = {};
+        try {
+            layout = JSON.parse(localStorage.getItem(LAYOUT)) || {};
+        } catch { /* use the default layout */ }
+        if (layout.width) barEl.style.width = layout.width;
+        if (layout.height) barEl.style.height = layout.height;
+        barEl.classList.toggle("sized", Boolean(layout.height));
+        if (layout.left != null) place(layout.left, layout.top);
+    }
+    handle.addEventListener("pointerdown", event => {
+        if (event.target.closest("button")) return;
+        const rect = barEl.getBoundingClientRect();
+        const dx = event.clientX - rect.left;
+        const dy = event.clientY - rect.top;
+        handle.setPointerCapture(event.pointerId);
+        const move = e => place(e.clientX - dx, e.clientY - dy);
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", () => {
+            handle.removeEventListener("pointermove", move);
+            saveLayout();
+        }, { once: true });
+    });
+    handle.addEventListener("dblclick", event => {
+        if (event.target.closest("button")) return;
+        barEl.classList.remove("placed", "sized");
+        barEl.removeAttribute("style");
+        try {
+            localStorage.removeItem(LAYOUT);
+        } catch { /* nothing stored */ }
+    });
+    // The native resize handle writes width/height into the style attribute; store them when the user lets go.
+    barEl.addEventListener("pointerup", () => {
+        barEl.classList.toggle("sized", Boolean(barEl.style.height));
+        saveLayout();
+    });
+    restoreLayout();
+
     // The chosen categories and tags as [{ kind, item }].
     const chosen = () => [...picks].map(value => {
         const [kind, id] = value.split(":");
@@ -210,6 +278,8 @@
     let busy = false;
     function renderBar() {
         $("open").hidden = selecting || cardCount === 0;
+        // Top right below Mealie's header (next to "Log out"); the bottom right belongs to Mealie's "back to top" button.
+        $("open").style.top = `${(document.querySelector(".v-app-bar")?.getBoundingClientRect().bottom ?? 48) + 8}px`;
         $("bar").hidden = !selecting;
         $("count").textContent = msg("selectedCount", [String(selected.size), String(cardCount)]);
         const names = chosen().map(p => p.item.name);

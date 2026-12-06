@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Selection mode in Mealie's recipe overview: select recipes by clicking their cards, or all loaded cards at once.
 - Add or remove several categories and tags for all selected recipes, delete them after a confirmation.
 - Take over the categories and tags of the selected recipes into the picker, to copy them to other recipes.
+- Movable and resizable action bar that remembers its position; the Select button sits below Mealie's header.
 - Category chips on the recipe cards while selecting, optionally always.
 - "Edit" and "Delete" in each recipe card's ⋮ menu.
 - Self-test in the popup: connection, token, Mealie version and recognised recipe cards.

@@ -20,9 +20,10 @@ Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deine
 
 ## Funktionen
 
-- Unten rechts in der Übersicht auf *☑ Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezept-Slugs. Sie bleibt deshalb erhalten, wenn Mealie die Seite beim Scrollen neu zeichnet, und übersteht sogar ein Neuladen. Zusammen mit Mealies eigenen Filtern bekommen so zum Beispiel alle Rezepte ohne Kategorie mit wenigen Klicks eine.
+- Oben rechts in der Übersicht unter *Abmelden* auf *☑ Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezept-Slugs. Sie bleibt deshalb erhalten, wenn Mealie die Seite beim Scrollen neu zeichnet, und übersteht sogar ein Neuladen. Zusammen mit Mealies eigenen Filtern bekommen so zum Beispiel alle Rezepte ohne Kategorie mit wenigen Klicks eine.
 - Mehrere Kategorien und Tags auf einmal anhaken und bei allen gewählten Rezepten hinzufügen oder entfernen. Rezepte, die schon passen, werden übersprungen, Fehler stehen mit dem Rezeptnamen da. *⇩ Übernehmen* hakt die Kategorien und Tags an, die die gewählten Rezepte schon haben. So überträgst du sie von einem Rezept (oder mehreren) auf andere.
 - Beim Auswählen zeigt jede Kachel unter dem Titel ihre Kategorien, ausgefüllt in Mealies Hauptfarbe, damit sie sich von den Tag-Chips abheben. Die Chips stehen in einer einzigen Zeile, alle Kacheln bleiben also gleich hoch. In den Einstellungen lassen sich die Kategorien dauerhaft einblenden.
+- Die Aktionsleiste lässt sich an ihrer ersten Zeile verschieben, zum Beispiel an den linken Rand, damit sie keine Rezepte verdeckt, und an der rechten unteren Ecke in der Größe ändern. Der Browser merkt sich Position und Größe; ein Doppelklick auf die erste Zeile setzt beides zurück.
 - *Löschen* entfernt alle gewählten Rezepte nach einer Rückfrage, die ihre Namen auflistet.
 - Das ⋮-Menü jeder Rezeptkachel bekommt *Bearbeiten* und *Löschen*, im Stil von Mealies eigenem Menü.
 - Das Popup macht einen Selbsttest: Verbindung, Token, Mealie-Version und wie viele Rezeptkacheln es auf der Seite erkennt.
@@ -41,7 +42,7 @@ Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deine
 
 1. Erweiterung in Firefox oder Chrome installieren (siehe [Installation](#installation)).
 2. In Mealie einen API-Token anlegen und ihn mit der Mealie-Adresse in den Einstellungen der Erweiterung eintragen (siehe [Einrichtung](#einrichtung)).
-3. Mealie-Rezeptübersicht neu laden, unten rechts auf *☑ Auswählen* klicken, Rezepte wählen und eine Aktion ausführen.
+3. Mealie-Rezeptübersicht neu laden, oben rechts auf *☑ Auswählen* klicken, Rezepte wählen und eine Aktion ausführen.
 
 ## Installation
 
@@ -74,7 +75,7 @@ Für ein Update ersetzt du den Inhalt des Ordners durch die neue `.zip`, klickst
 2. Auf das Symbol der Erweiterung klicken, dann auf *Einstellungen* (oder in Firefox: `about:addons` → die Erweiterung → *Einstellungen*).
 3. Die Mealie-Adresse genau so eintragen, wie sie in der Adressleiste des Browsers steht, zum Beispiel `http://mealie.local:9000`, und den Token einfügen.
 4. Auf *Speichern* klicken. Der Browser fragt, ob die Erweiterung auf diese Adresse zugreifen darf. Erlaube es, sonst kann die Erweiterung auf deinen Mealie-Seiten nicht laufen.
-5. Die Mealie-Seite neu laden. Unten rechts in der Rezeptübersicht erscheint der Button *☑ Auswählen*.
+5. Die Mealie-Seite neu laden. Oben rechts in der Rezeptübersicht, unter *Abmelden*, erscheint der Button *☑ Auswählen*.
 
 | Einstellung | Bedeutung |
 |---|---|
