@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  # Weekly run against the newest Mealie, so a breaking Mealie update shows up here before users notice.
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22
+      - run: npm test
+      # Mozilla's linter checks the manifest and code the way addons.mozilla.org does.
+      - name: Lint for Firefox
+        run: npx --yes web-ext@10.8.0 lint --source-dir . --ignore-files "test/**" "tools/**" "docs/**" ".github/**" "*.md" "package.json"
+
+  # The real content script against a fresh Mealie in Docker: card detection, tags, categories, delete, ⋮ menu.
+  mealie:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mealie: ['v3.31.0', 'latest']
+    services:
+      mealie:
+        image: ghcr.io/mealie-recipes/mealie:${{ matrix.mealie }}
+        ports:
+          - 9000:9000
+        env:
+          BASE_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22
+      - name: Wait for Mealie
+        run: |
+          for i in $(seq 60); do
+            curl -sf http://localhost:9000/api/app/about && exit 0
+            sleep 5
+          done
+          echo "Mealie did not start"; exit 1
+      - run: npm run integration
+        env:
+          MEALIE_URL: http://localhost:9000
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: integration-failure-${{ matrix.mealie }}
+          path: .tools/integration-failure.png
+          if-no-files-found: ignore
