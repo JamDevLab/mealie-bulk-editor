@@ -1,6 +1,6 @@
 # Mealie Bulk Editor
 
-Browser extension (Chrome and Firefox, Manifest V3) that adds multi-select (tags, categories, delete) to Mealie's recipe overview and Edit/Delete to each card's ⋮ menu. Sister project of `../Mealie-Scraper/mealie-recipe-importer`. Profile: single-file-web, adapted for a browser extension (JamDevLab playbook, `~/workspace/01-opensource-playbook`).
+Browser extension (Chrome and Firefox, Manifest V3) that adds multi-select (tags, categories, delete) to Mealie's recipe overview and Edit/Delete to each card's ⋮ menu. Sister project of `../Mealie-Scraper/mealie-recipe-importer`. Profile: browser-extension (JamDevLab playbook, `~/workspace/01-opensource-playbook`).
 
 ## Commands
 
@@ -38,4 +38,4 @@ No build step: the folder itself is the extension. Docker is not available local
 
 ## Exceptions to the playbook
 
-- Same as the importer: no extension profile yet, UI language follows the browser, release assets ZIP + signed XPI with the version in the name (the XPI is attached later by `firefox-xpi.yml`), project scripts in `tools/` next to the template `make-social.mjs`.
+- None beyond the browser-extension profile, which grew out of this project. Immutable releases stay off: `firefox-xpi.yml` attaches the XPI to a published release later.

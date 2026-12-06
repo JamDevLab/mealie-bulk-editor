@@ -115,7 +115,7 @@ npm run social
 
 ### Releasing
 
-Bump the version in `manifest.json` and `package.json`, update both CHANGELOGs, tag `vX.Y.Z`. The release workflow runs the tests, builds the ZIP, signs the XPI on addons.mozilla.org (unlisted; needs the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`) and publishes both with checksums. After testing a new Mealie version, raise `TESTED_VERSION` in `src/bulk.js`.
+Bump the version in `manifest.json` and `package.json`, update both CHANGELOGs, tag `vX.Y.Z`. The release workflow runs the tests and publishes the ZIP with checksums right away. Then `firefox-xpi.yml` submits the same files to addons.mozilla.org (unlisted; needs the secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`), waits up to almost six hours and attaches the signed XPI. If Mozilla takes longer, run it again later: Actions → Firefox XPI → Run workflow, with the tag. After testing a new Mealie version, raise `TESTED_VERSION` in `src/bulk.js`.
 
 ### Project structure
 
@@ -131,7 +131,7 @@ Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 ## AI assistance
 
-This project was developed with the help of AI tools (Claude by Anthropic). The maintainer set the requirements, made the design decisions and reviewed and tested the results. The code is covered by automated tests but has not been independently audited.
+This project was developed with the help of AI tools (Claude by Anthropic). The maintainer set the requirements, made the design decisions and reviewed and tested the results. The code is covered by automated tests (`npm test`) but has not been independently audited. Review it yourself, or have it reviewed, before using it with your Mealie API token. Please report bugs as an issue and security vulnerabilities privately (see [SECURITY.md](SECURITY.md)).
 
 ## License
 
