@@ -57,7 +57,7 @@
         }
         [data-mbe-cats] { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; align-items: center; height: 28px; padding: 0 16px; box-sizing: content-box; }
         [data-mbe-cats] > * { flex: none; }
-        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #1976d2; color: #fff; font-size: 12px; line-height: 20px; }`;
+        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #43a047; color: #fff; font-size: 12px; line-height: 20px; }`;
     document.head.append(style);
 
     // Categories per slug, loaded in batches for the cards on the page.
@@ -107,10 +107,10 @@
                 chip.classList.remove("mr-1", "mt-1");
                 const content = chip.querySelector(".v-chip__content") || chip;
                 content.textContent = cat.name;
-                // Mealie's "info" blue from the theme: differs from the tags' colour and from Mealie's orange, and
+                // Mealie's "success" green from the theme: differs from the tags' colour and from Mealie's orange, and
                 // fits light and dark mode. "important" beats Vuetify's bg-* classes.
-                chip.style.setProperty("background", "rgb(var(--v-theme-info, 25, 118, 210))", "important");
-                chip.style.setProperty("color", "rgb(var(--v-theme-on-info, 255, 255, 255))", "important");
+                chip.style.setProperty("background", "rgb(var(--v-theme-success, 67, 160, 71))", "important");
+                chip.style.setProperty("color", "rgb(var(--v-theme-on-success, 255, 255, 255))", "important");
             } else {
                 chip = Object.assign(document.createElement("span"), { className: "mbe-chip", textContent: cat.name });
             }

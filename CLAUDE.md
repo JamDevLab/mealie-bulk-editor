@@ -30,7 +30,7 @@ No build step: the folder itself is the extension. Docker is not available local
 
 ## Domain rules
 
-- Cards are found by their link (`/g/<group>/r/<slug>`), never by Mealie's CSS classes. On Mealie's elements only `data-mbe-*` attributes, plus one category chip row per card (cloned from Mealie's tag chip, filled with the theme's info blue, fixed one-line height).
+- Cards are found by their link (`/g/<group>/r/<slug>`), never by Mealie's CSS classes. On Mealie's elements only `data-mbe-*` attributes, plus one category chip row per card (cloned from Mealie's tag chip, filled with the theme's success green, fixed one-line height).
 - ⋮ menu items are clones of Mealie's first item with the svg path swapped (mdiSquareEditOutline, mdiDelete), so they match Mealie's style.
 - Add/remove tags and categories with one PATCH per recipe (`tags` / `recipeCategory`, full objects). Mealie's `bulk-actions/tag` only appends without de-duplication and swallows errors per recipe.
 - Delete always asks first and names the recipes.
