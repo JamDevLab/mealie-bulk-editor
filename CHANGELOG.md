@@ -14,6 +14,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Settings open from the gear at the top right of the popup, like in the other JamDevLab add-ons.
 - The panel, the Select button and the check mark on selected cards use Material Design icons, the icon set Mealie itself uses, instead of emoji.
 
 ## [1.1.0] - 2026-12-06

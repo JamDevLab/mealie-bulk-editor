@@ -5,7 +5,8 @@ body.options { max-width: 420px; }
 h1 { font-size: 1.1em; }
 header { display: flex; align-items: center; gap: 8px; }
 header img { width: 24px; height: 24px; }
-header h1 { margin: 0; }
+header h1 { flex: 1; margin: 0; }
+button.icon-button { width: auto; margin: 0; padding: 2px 6px; background: none; color: inherit; font-size: 1.3em; line-height: 1; }
 .muted { color: #555; }
 label { display: block; margin-top: 10px; }
 input, button { font: inherit; }

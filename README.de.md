@@ -72,7 +72,7 @@ Für ein Update ersetzt du den Inhalt des Ordners durch die neue `.zip`, klickst
 ## Einrichtung
 
 1. In Mealie dein Profil öffnen (Klick auf deinen Avatar), zu *API-Tokens* gehen, einen Namen wie `Bulk Editor` eingeben und auf *Generieren* klicken. Den Token gleich kopieren, Mealie zeigt ihn nur einmal. Mit einem eigenen Token für diese Erweiterung kannst du ihn sperren, ohne etwas anderes zu beeinflussen.
-2. Auf das Symbol der Erweiterung klicken, dann auf *Einstellungen* (oder in Firefox: `about:addons` → die Erweiterung → *Einstellungen*).
+2. Auf das Symbol der Erweiterung klicken, dann auf das Zahnrad ⚙ oben rechts (oder in Firefox: `about:addons` → die Erweiterung → *Einstellungen*).
 3. Die Mealie-Adresse genau so eintragen, wie sie in der Adressleiste des Browsers steht, zum Beispiel `http://mealie.local:9000`, und den Token einfügen.
 4. Auf *Speichern* klicken. Der Browser fragt, ob die Erweiterung auf diese Adresse zugreifen darf. Erlaube es, sonst kann die Erweiterung auf deinen Mealie-Seiten nicht laufen.
 5. Die Mealie-Seite neu laden. Oben rechts in der Rezeptübersicht, unter *Abmelden*, erscheint der Button *Auswählen*.

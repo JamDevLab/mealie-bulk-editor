@@ -4,7 +4,10 @@ import { msg } from "./i18n.js";
 const B = globalThis.MealieBulk;
 const checks = document.getElementById("checks");
 const openBtn = document.getElementById("open-mealie");
-document.getElementById("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+const settingsBtn = document.getElementById("settings");
+settingsBtn.title = msg("settingsButton");
+settingsBtn.setAttribute("aria-label", msg("settingsButton"));
+settingsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 const show = text => checks.append(Object.assign(document.createElement("li"), { textContent: text }));
 

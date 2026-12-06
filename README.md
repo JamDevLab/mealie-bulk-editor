@@ -72,7 +72,7 @@ For an update, replace the folder's contents with the new `.zip`, click the relo
 ## Setup
 
 1. In Mealie, open your profile (click your avatar), go to *API Tokens*, enter a name such as `Bulk Editor` and click *Generate*. Copy the token right away; Mealie shows it only once. A separate token for this extension lets you revoke it without affecting anything else.
-2. Click the extension icon, then *Settings* (or in Firefox: `about:addons` → the extension → *Settings*).
+2. Click the extension icon, then the gear ⚙ at the top right (or in Firefox: `about:addons` → the extension → *Settings*).
 3. Enter your Mealie address exactly as it appears in the browser's address bar, for example `http://mealie.local:9000`, and paste the token.
 4. Click *Save*. The browser asks whether the extension may access this address; allow it, or the extension cannot run on your Mealie pages.
 5. Reload the Mealie page. The *Select* button appears at the top right of the recipe overview, below *Log out*.
