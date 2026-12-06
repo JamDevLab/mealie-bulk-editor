@@ -10,6 +10,7 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 - Auswahlmodus in Mealies Rezeptübersicht: Rezepte per Klick auf die Kachel auswählen oder alle geladenen auf einmal.
 - Mehrere Kategorien und Tags für alle gewählten Rezepte hinzufügen oder entfernen, die Rezepte nach Rückfrage löschen.
+- Kategorien und Tags der gewählten Rezepte in die Auswahl übernehmen, um sie auf andere Rezepte zu übertragen.
 - Kategorie-Chips auf den Rezeptkacheln beim Auswählen, auf Wunsch immer.
 - „Bearbeiten“ und „Löschen“ im ⋮-Menü jeder Rezeptkachel.
 - Selbsttest im Popup: Verbindung, Token, Mealie-Version und erkannte Rezeptkacheln.

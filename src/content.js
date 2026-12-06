@@ -145,7 +145,7 @@
             * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
             #open, #bar { position: fixed; z-index: 2147483000; bottom: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
             #open { right: 16px; }
-            #bar { left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 16px));
+            #bar { left: 50%; transform: translateX(-50%); width: min(780px, calc(100vw - 16px));
                    background: #fff; color: #222; border-radius: 10px; padding: 10px; }
             .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
             .row:first-child { margin-top: 0; }
@@ -179,6 +179,7 @@
             </div>
             <div class="row">
                 <button id="pick" class="secondary" aria-expanded="false" aria-controls="picker"></button>
+                <button id="copy" class="secondary"></button>
                 <button id="add"></button>
                 <button id="remove"></button>
                 <button id="delete" class="danger"></button>
@@ -192,6 +193,8 @@
     $("none").textContent = msg("selectNone");
     $("close").title = msg("close");
     $("close").setAttribute("aria-label", msg("close"));
+    $("copy").textContent = msg("copyButton");
+    $("copy").title = msg("copyHelp");
     $("add").textContent = msg("addButton");
     $("remove").textContent = msg("removeButton");
     $("delete").textContent = msg("deleteButton");
@@ -211,7 +214,7 @@
         $("count").textContent = msg("selectedCount", [String(selected.size), String(cardCount)]);
         const names = chosen().map(p => p.item.name);
         $("pick").textContent = (names.length ? names.join(", ") : msg("chooseOrganizer")) + " ▾";
-        for (const id of ["add", "remove", "delete"]) $(id).disabled = busy || selected.size === 0;
+        for (const id of ["copy", "add", "remove", "delete"]) $(id).disabled = busy || selected.size === 0;
         $("add").disabled ||= !names.length;
         $("remove").disabled ||= !names.length;
     }
@@ -258,6 +261,22 @@
     $("pick").addEventListener("click", () => {
         $("picker").hidden = !$("picker").hidden;
         $("pick").setAttribute("aria-expanded", String(!$("picker").hidden));
+    });
+
+    // Ticks exactly the categories and tags that the selected recipes have, e.g. to copy them to other recipes.
+    $("copy").addEventListener("click", async () => {
+        try {
+            const values = B.organizerValues(await summaries([...selected]));
+            picks.clear();
+            for (const value of values) picks.add(value);
+            for (const box of $("picker").querySelectorAll("input")) box.checked = picks.has(box.value);
+            $("picker").hidden = false;
+            $("pick").setAttribute("aria-expanded", "true");
+            setStatus(msg("copied", [String(values.length)]));
+        } catch (e) {
+            setStatus(`❌ ${e.message}`);
+        }
+        renderBar();
     });
 
     function setSelecting(on) {

@@ -91,6 +91,17 @@ globalThis.MealieBulk = (() => {
         return Object.keys(patch).length ? patch : null;
     }
 
+    // All categories and tags of the given recipes as "kind:id" picker values (each one once).
+    function organizerValues(recipes) {
+        const values = new Set();
+        for (const recipe of recipes) {
+            for (const kind of Object.keys(FIELD)) {
+                for (const item of recipe[FIELD[kind]] || []) values.add(`${kind}:${item.id}`);
+            }
+        }
+        return [...values];
+    }
+
     // Runs fn for every item, at most `limit` at a time, and never throws: returns [{ item, ok, value | error }].
     async function runLimited(items, limit, fn, onProgress = () => {}) {
         const results = new Array(items.length);
@@ -120,5 +131,5 @@ globalThis.MealieBulk = (() => {
         return major < testedMajor || (major === testedMajor && minor <= testedMinor);
     }
 
-    return { TESTED_VERSION, normalizeBase, originPattern, api, contentScript, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, organizerPatch, runLimited, isTested };
+    return { TESTED_VERSION, normalizeBase, originPattern, api, contentScript, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, organizerPatch, organizerValues, runLimited, isTested };
 })();

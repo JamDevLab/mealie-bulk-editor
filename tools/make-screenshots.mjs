@@ -154,6 +154,15 @@ try {
         for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
         assert.equal(await chrome.eval(`location.pathname`), "/g/home", "selecting does not navigate");
         assert.equal(await chrome.eval(`document.querySelectorAll("a[data-mbe-selected]").length`), 3);
+        // "Take over" ticks what the selected recipes have (Tomato soup has demo.categories[1]).
+        await chrome.eval(`${bar}.getElementById("none").click()`);
+        await chrome.eval(`document.querySelectorAll(".v-card .img")[1].click()`);
+        await chrome.eval(`${bar}.getElementById("copy").click()`);
+        await waitFor(`${bar}.querySelectorAll("#picker input:checked").length === 1`, "take over");
+        assert.equal(await chrome.eval(`${bar}.querySelector("#picker input:checked").value`), `categories:${demo.categories[1]}`);
+        await chrome.eval(`${bar}.querySelector("#picker input:checked").click(); ${bar}.getElementById("pick").click()`);
+        await chrome.eval(`${bar}.getElementById("none").click()`);
+        for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
         // Several categories and tags at once.
         await chrome.eval(`${bar}.getElementById("pick").click()`);
         for (const value of [`categories:${demo.pick}`, `categories:${demo.categories[2]}`, `tags:${demo.tags[1]}`]) {

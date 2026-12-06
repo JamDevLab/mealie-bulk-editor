@@ -69,6 +69,15 @@ test("organizerPatch combines several categories and tags in one body", () => {
     assert.equal(B.organizerPatch({ tags: [curry, winter], recipeCategory: [main] }, picked, true), null);
 });
 
+test("organizerValues collects the categories and tags of all recipes once", () => {
+    const recipes = [
+        { tags: [{ id: "t1" }], recipeCategory: [{ id: "c1" }] },
+        { tags: [{ id: "t1" }, { id: "t2" }] },
+    ];
+    assert.deepEqual(plain(B.organizerValues(recipes)), ["tags:t1", "categories:c1", "tags:t2"]);
+    assert.deepEqual(plain(B.organizerValues([])), []);
+});
+
 test("runLimited keeps the limit, reports errors and progress", async () => {
     let running = 0;
     let peak = 0;
