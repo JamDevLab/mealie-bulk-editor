@@ -1,0 +1,26 @@
+# Local tooling, notes and Claude Code settings
+.tools/
+.venv/
+.claude/
+.mcp.json
+PLAN.md
+private/
+
+# Secrets and local data
+.env
+*.jks
+*.keystore
+keystore.properties
+
+# OS files (WSL copies from Windows)
+.DS_Store
+*:Zone.Identifier
+*.log
+
+# Node (tests only)
+node_modules/
+
+# Release builds
+*.zip
+*.xpi
+
