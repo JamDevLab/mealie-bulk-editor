@@ -7,6 +7,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { launch, ROOT } from "./chrome.mjs";
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8")).version;
 
 const DEMO = {
     en: { recipes: ["Potato Curry", "Tomato Soup", "Lemon Pasta", "Veggie Chili", "Pancakes", "Greek Salad", "Lentil Stew", "Banana Bread"],
@@ -93,7 +94,7 @@ const mock = (lang, messages, demo) => `(() => {
     Object.defineProperty(window, "chrome", { configurable: true, value: {
         i18n: { getUILanguage: () => "${lang}", getMessage: (key, subs = []) => (messages[key]?.message ?? "").replace(/\\$(\\d)/g, (_, n) => subs[n - 1] ?? "") },
         storage: { local: { get: async () => ({ mealieUrl: "${base}", mealieToken: "demo-token" }), set: async () => {} } },
-        runtime: { id: "test", onMessage: { addListener: fn => { window.__onMessage = fn; } }, openOptionsPage: () => {} },
+        runtime: { id: "test", onMessage: { addListener: fn => { window.__onMessage = fn; } }, openOptionsPage: () => {}, getManifest: () => ({ version: ${JSON.stringify(VERSION)} }) },
         tabs: { query: async () => [{ id: 1, url: "${base}/g/home" }], sendMessage: async () => ({ cards: demo.recipes.length }), create: () => {} },
         scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {}, getRegisteredContentScripts: async () => [{ id: "mealie" }] },
         permissions: { request: async () => true, contains: async () => true },

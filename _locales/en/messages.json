@@ -154,5 +154,8 @@
   },
   "expand": {
     "message": "Expand"
+  },
+  "sourceCode": {
+    "message": "Source code"
   }
 }

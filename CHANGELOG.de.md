@@ -6,6 +6,10 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Info-Zeile in den Einstellungen: Version, Lizenz, Copyright und Link zum Quellcode.
+
 ## [1.1.0] - 2026-12-06
 
 ### Hinzugefügt

@@ -154,5 +154,8 @@
   },
   "expand": {
     "message": "Ausklappen"
+  },
+  "sourceCode": {
+    "message": "Quellcode"
   }
 }

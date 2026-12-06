@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- About line in the settings: version, licence, copyright and a link to the source code.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

@@ -21,3 +21,4 @@ button.secondary { background: #ddd; color: #222; }
     .muted { color: #aaa; }
     button.secondary { background: #444; color: #eee; }
 }
+footer { margin-top: 20px; font-size: .85em; }
