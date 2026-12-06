@@ -20,8 +20,8 @@ export async function launch() {
         "--no-first-run", "--disable-gpu", "--hide-scrollbars", "about:blank"], { stdio: "ignore" });
     process.on("exit", () => proc.kill());
 
-    let targets;
-    for (let i = 0; i < 50 && !targets; i++) {
+    let targets; // up to 30 s: CI runners are sometimes slow to start Chrome
+    for (let i = 0; i < 150 && !targets; i++) {
         try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
     }
     if (!targets) throw new Error("Chrome did not start");
