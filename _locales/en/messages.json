@@ -54,7 +54,7 @@
     "message": "Close"
   },
   "chooseOrganizer": {
-    "message": "Category or tag …"
+    "message": "Choose categories and tags"
   },
   "categories": {
     "message": "Categories"
@@ -127,5 +127,8 @@
   },
   "reregistered": {
     "message": "🔧 The extension was set up again for your Mealie server; reload the Mealie page."
+  },
+  "showCategories": {
+    "message": "Always show categories on the recipe cards (otherwise only while selecting)"
   }
 }

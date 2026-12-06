@@ -20,8 +20,9 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 
 ## Features
 
-- **Selection mode**: click *Select*, then click cards to select them, or *All loaded* for every card on the page. Combined with Mealie's own filters, this tags all recipes without a category in a few clicks.
-- **Tags and categories**: add or remove one for all selected recipes; recipes that already have it are skipped, failures are listed by name.
+- **Selection mode**: click *Select*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipes, so it stays while you scroll and even after reloading the page. Combined with Mealie's own filters, this tags all recipes without a category in a few clicks.
+- **Tags and categories**: tick several at once and add or remove them for all selected recipes; recipes that already match are skipped, failures are listed by name.
+- **Categories on the cards**: while selecting, each card shows its categories (outlined, next to Mealie's tag chips); optionally always.
 - **Delete**: for all selected recipes after a confirmation that names them.
 - **⋮ menu**: *Edit* and *Delete* on every recipe card.
 - **Self-test**: the popup checks the connection, the token, the Mealie version and whether the recipe cards are recognised.
@@ -56,13 +57,14 @@ Check the download: `sha256sum -c SHA256SUMS.txt` (the file is attached to every
 |---|---|
 | Mealie address | e.g. `http://mealie.local:9000`; the browser asks once for access to this server |
 | API token | Mealie → Profile → API Tokens; best use a separate token for this extension |
+| Always show categories | show the category chips on the cards also outside the selection mode |
 
 ![Popup with the self-test](docs/screenshots/en/popup.png)
 
 ## Limits
 
 - *All loaded* selects the cards Mealie has loaded so far; scroll down to load more first.
-- Changes to tags and categories show on the cards after reloading the page.
+- Changed tags show on the cards after reloading the page (categories update at once).
 - The extension depends on Mealie's recipe links (`/g/<group>/r/<recipe>`) and its menu structure. A Mealie update can change them; the self-test and the weekly CI run are there to notice that early.
 
 ## Development

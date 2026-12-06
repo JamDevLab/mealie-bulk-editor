@@ -23,14 +23,15 @@ No build step: the folder itself is the extension. Docker is not available local
 ## Must not break
 
 - `browser_specific_settings.gecko.id` (`mealie-bulk-editor@jamdevlab`).
-- Storage keys `mealieUrl`, `mealieToken` in `chrome.storage.local` (never `sync`).
+- Storage keys `mealieUrl`, `mealieToken`, `showCategories` in `chrome.storage.local` (never `sync`); the selection lives in the page's `sessionStorage` under `mealieBulkEditor.selected`.
 - The origin check in `content.js`: the token must only go to the configured Mealie origin.
 - Version must match in `manifest.json` and `package.json` (a test checks it).
 - Shadow root host id `mealie-bulk-editor` and the open shadow root: the integration and smoke tests drive the bar through it.
 
 ## Domain rules
 
-- Cards are found by their link (`/g/<group>/r/<slug>`), never by Mealie's CSS classes; only `data-mbe-*` attributes are put on Mealie's elements.
+- Cards are found by their link (`/g/<group>/r/<slug>`), never by Mealie's CSS classes. On Mealie's elements only `data-mbe-*` attributes, plus one category chip row per card (cloned from Mealie's tag chip, outlined).
+- ⋮ menu items are clones of Mealie's first item with the svg path swapped (mdiSquareEditOutline, mdiDelete), so they match Mealie's style.
 - Add/remove tags and categories with one PATCH per recipe (`tags` / `recipeCategory`, full objects). Mealie's `bulk-actions/tag` only appends without de-duplication and swallows errors per recipe.
 - Delete always asks first and names the recipes.
 - Do not use the Mealie logo.

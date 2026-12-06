@@ -54,7 +54,7 @@
     "message": "Schließen"
   },
   "chooseOrganizer": {
-    "message": "Kategorie oder Tag …"
+    "message": "Kategorien und Tags wählen"
   },
   "categories": {
     "message": "Kategorien"
@@ -127,5 +127,8 @@
   },
   "reregistered": {
     "message": "🔧 Die Erweiterung wurde für deinen Mealie-Server neu eingerichtet; lade die Mealie-Seite neu."
+  },
+  "showCategories": {
+    "message": "Kategorien immer auf den Rezeptkacheln anzeigen (sonst nur beim Auswählen)"
   }
 }

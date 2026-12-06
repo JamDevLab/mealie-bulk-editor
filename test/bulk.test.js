@@ -58,6 +58,17 @@ test("changeOrganizers adds and removes by id, null when unchanged", () => {
     assert.equal(B.FIELD.categories, "recipeCategory");
 });
 
+test("organizerPatch combines several categories and tags in one body", () => {
+    const curry = { id: "t1", name: "Curry" };
+    const winter = { id: "t2", name: "Winter" };
+    const main = { id: "c1", name: "Main" };
+    const recipe = { tags: [curry], recipeCategory: [] };
+    const picked = [{ kind: "tags", item: curry }, { kind: "tags", item: winter }, { kind: "categories", item: main }];
+    assert.deepEqual(plain(B.organizerPatch(recipe, picked, true)), { tags: [curry, winter], recipeCategory: [main] });
+    assert.deepEqual(plain(B.organizerPatch(recipe, picked, false)), { tags: [] });
+    assert.equal(B.organizerPatch({ tags: [curry, winter], recipeCategory: [main] }, picked, true), null);
+});
+
 test("runLimited keeps the limit, reports errors and progress", async () => {
     let running = 0;
     let peak = 0;

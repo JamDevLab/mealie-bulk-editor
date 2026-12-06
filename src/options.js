@@ -4,11 +4,13 @@ const B = globalThis.MealieBulk;
 const urlEl = document.getElementById("url");
 const tokenEl = document.getElementById("token");
 const statusEl = document.getElementById("status");
+const showCategoriesEl = document.getElementById("show-categories");
 
 // storage.local, not sync: the token should not travel through browser sync.
-chrome.storage.local.get(["mealieUrl", "mealieToken"]).then(({ mealieUrl, mealieToken }) => {
+chrome.storage.local.get(["mealieUrl", "mealieToken", "showCategories"]).then(({ mealieUrl, mealieToken, showCategories }) => {
     urlEl.value = mealieUrl || "";
     tokenEl.value = mealieToken || "";
+    showCategoriesEl.checked = Boolean(showCategories);
 });
 
 document.getElementById("form").addEventListener("submit", event => {
@@ -21,7 +23,7 @@ document.getElementById("form").addEventListener("submit", event => {
     const pattern = B.originPattern(base);
     // permissions.request must run directly in the submit handler, before any await (Firefox drops the user gesture otherwise).
     chrome.permissions.request({ origins: [pattern] }).then(async granted => {
-        await chrome.storage.local.set({ mealieUrl: base, mealieToken: tokenEl.value.trim() });
+        await chrome.storage.local.set({ mealieUrl: base, mealieToken: tokenEl.value.trim(), showCategories: showCategoriesEl.checked });
         if (!granted) {
             statusEl.textContent = msg("savedNoPermission");
             return;

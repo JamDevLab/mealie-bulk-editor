@@ -26,6 +26,7 @@ function overview(demo) {
         <a class="v-card" href="/g/home/r/${slugify(name)}">
             <div class="img" style="background:${COLORS[i]}"></div>
             <div class="v-card-title">${name}</div>
+            <div class="recipe-card-footer"><div class="recipe-card-tags">${i % 3 === 0 ? `<span class="v-chip">${demo.tags[i % demo.tags.length]}</span>` : ""}</div></div>
             <div class="v-card-actions"><span class="stars">★★★★☆</span><button aria-label="menu">⋮</button></div>
         </a>`).join("");
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -41,7 +42,9 @@ function overview(demo) {
         .v-overlay--active { position: absolute; z-index: 10; }
         .v-list { background: #fff; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 6px 0; min-width: 210px; }
         .v-list-item { display: flex; gap: 12px; padding: 9px 16px; cursor: pointer; font-size: 15px; }
-        .v-list-item__prepend { width: 20px; color: #666; }
+        .v-list-item__prepend { display: flex; width: 24px; margin-right: 8px; color: #666; }
+        .recipe-card-tags { padding: 4px 16px 0; min-height: 4px; }
+        .v-chip { display: inline-flex; padding: 0 8px; border-radius: 4px; background: #007a99; color: #fff; font-size: 12px; line-height: 22px; }
         </style></head><body>
         <div class="top">Mealie</div><div class="search"></div><div class="grid">${cards}</div>
         <div class="v-overlay-container"></div>
@@ -58,7 +61,7 @@ function overview(demo) {
                 menu.style.left = (r.right - 210 + scrollX) + "px";
                 menu.style.top = (r.bottom + scrollY) + "px";
                 menu.innerHTML = '<div class="v-list">' + ${JSON.stringify(demo.menu)}.map(t =>
-                    '<div class="v-list-item"><div class="v-list-item__prepend">◦</div><div class="v-list-item-title">' + t + '</div></div>').join("") + '</div>';
+                    '<div class="v-list-item"><div class="v-list-item__prepend"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12,4A8,8 0 1,0 12,20A8,8 0 1,0 12,4Z"/></svg></div><div class="v-list-item-title">' + t + '</div></div>').join("") + '</div>';
                 document.querySelector(".v-overlay-container").append(menu);
             });
         </script></body></html>`;
@@ -97,6 +100,8 @@ const mock = (lang, messages, demo) => `(() => {
     } });
     window.confirm = () => true;
     window.__patches = [];
+    window.__db = {}; // slug -> { tags, recipeCategory }, kept up to date by PATCH
+    const record = slug => (window.__db[slug] ??= { tags: [], recipeCategory: /soup|suppe|salad|salat/.test(slug) ? [organizer(demo.categories[1])] : [] });
     const json = body => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
     window.fetch = async (url, options = {}) => {
         url = new URL(url);
@@ -104,10 +109,15 @@ const mock = (lang, messages, demo) => `(() => {
         if (url.pathname.endsWith("/organizers/categories")) return json({ items: demo.categories.map(organizer) });
         if (url.pathname.endsWith("/app/about")) return json({ version: "v3.32.0" });
         if (url.pathname.endsWith("/users/self")) return json({ groupSlug: "home" });
-        if (options.method === "PATCH") { window.__patches.push([url.pathname, JSON.parse(options.body)]); return json({}); }
+        if (options.method === "PATCH") {
+            const body = JSON.parse(options.body);
+            window.__patches.push([url.pathname, body]);
+            Object.assign(record(decodeURIComponent(url.pathname.split("/").pop())), body);
+            return json({});
+        }
         if (url.pathname.endsWith("/api/recipes")) {
             const slugs = [...url.searchParams.get("queryFilter").matchAll(/"([^"]+)"/g)].map(m => m[1]);
-            return json({ items: slugs.map(slug => ({ slug, name: slug, tags: [], recipeCategory: [] })) });
+            return json({ items: slugs.map(slug => ({ slug, name: slug, ...record(slug) })) });
         }
         return json({});
     };
@@ -140,17 +150,30 @@ try {
 
         // Select three recipes and add a category.
         await chrome.eval(`${bar}.getElementById("open").click()`);
-        await waitFor(`${bar}.querySelectorAll("#organizer option").length === 7`, "organizers");
+        await waitFor(`${bar}.querySelectorAll("#picker input").length === 6`, "categories and tags");
         for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
         assert.equal(await chrome.eval(`location.pathname`), "/g/home", "selecting does not navigate");
         assert.equal(await chrome.eval(`document.querySelectorAll("a[data-mbe-selected]").length`), 3);
-        await chrome.eval(`(() => { const s = ${bar}.getElementById("organizer"); s.value = "categories:${demo.pick}"; s.dispatchEvent(new Event("change")); })()`);
+        // Several categories and tags at once.
+        await chrome.eval(`${bar}.getElementById("pick").click()`);
+        for (const value of [`categories:${demo.pick}`, `categories:${demo.categories[2]}`, `tags:${demo.tags[1]}`]) {
+            await chrome.eval(`${bar}.querySelector('#picker input[value="${value}"]').click()`);
+        }
         await chrome.eval(`${bar}.getElementById("add").click()`);
         await waitFor(`/✅/.test(${bar}.getElementById("status").textContent)`, "add finished");
         const patches = await chrome.eval(`window.__patches`);
         assert.equal(patches.length, 3, "one PATCH per selected recipe");
-        assert.deepEqual(patches[0][1], { recipeCategory: [{ id: demo.pick, name: demo.pick, slug: demo.pick.toLowerCase() }] });
+        const org = name => ({ id: name, name, slug: name.toLowerCase() });
+        assert.deepEqual(patches[0][1], { recipeCategory: [org(demo.pick), org(demo.categories[2])], tags: [org(demo.tags[1])] });
+        await waitFor(`document.querySelectorAll("[data-mbe-cats] .v-chip").length >= 4`, "category chips styled like Mealie's");
         await chrome.screenshot(out("overview"), 1100, 700);
+        if (lang === "de") {
+            // Visual check of the dark theme (not published).
+            await chrome.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+            await chrome.screenshot(path.join(ROOT, ".tools", "dark-bar.png"), 1100, 700);
+            await chrome.cdp("Emulation.setEmulatedMedia", { features: [] });
+        }
+        await chrome.eval(`${bar}.getElementById("pick").click()`);
 
         // ⋮ menu with Edit and Delete.
         await chrome.eval(`${bar}.getElementById("close").click()`);

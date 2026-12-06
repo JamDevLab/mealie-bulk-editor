@@ -79,6 +79,18 @@ globalThis.MealieBulk = (() => {
         return add ? [...current, item] : current.filter(o => o.id !== item.id);
     }
 
+    // PATCH body for one recipe with every chosen category/tag ([{ kind, item }]) added or removed;
+    // null if the recipe already matches.
+    function organizerPatch(recipe, picked, add) {
+        const patch = {};
+        for (const { kind, item } of picked) {
+            const field = FIELD[kind];
+            const next = changeOrganizers(patch[field] ?? recipe[field], item, add);
+            if (next) patch[field] = next;
+        }
+        return Object.keys(patch).length ? patch : null;
+    }
+
     // Runs fn for every item, at most `limit` at a time, and never throws: returns [{ item, ok, value | error }].
     async function runLimited(items, limit, fn, onProgress = () => {}) {
         const results = new Array(items.length);
@@ -108,5 +120,5 @@ globalThis.MealieBulk = (() => {
         return major < testedMajor || (major === testedMajor && minor <= testedMinor);
     }
 
-    return { TESTED_VERSION, normalizeBase, originPattern, api, contentScript, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, runLimited, isTested };
+    return { TESTED_VERSION, normalizeBase, originPattern, api, contentScript, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, organizerPatch, runLimited, isTested };
 })();
