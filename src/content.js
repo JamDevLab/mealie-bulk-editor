@@ -1,5 +1,5 @@
 // Runs inside the Mealie pages (registered in the options for the configured Mealie address only).
-// Adds a selection mode with an action bar to the recipe overview, category chips on the cards,
+// Adds a selection mode with an editor panel to the recipe overview, category chips on the cards,
 // and "Edit"/"Delete" to each card's ⋮ menu.
 (async () => {
     // A content script can be injected twice (e.g. after the settings were saved again).
@@ -135,118 +135,153 @@
         renderBar();
     }
 
-    // --- Action bar in a shadow root, so Mealie's styles and ours do not mix.
+    // --- Panel in a shadow root, so Mealie's styles and ours do not mix. Built top to bottom so it also
+    // works narrow: header (drag, collapse, close), recipe selection, categories and tags, actions, status.
     const host = document.createElement("div");
-    host.id = "mealie-bulk-editor"; // the integration test finds the bar by this id
+    host.id = "mealie-bulk-editor"; // the integration test finds the panel by this id
     const shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = `
         <style>
-            :host { all: initial; color-scheme: light dark; }
-            * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
-            #open, #bar { position: fixed; z-index: 2147483000; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
-            #open { right: 16px; top: 64px; } /* right edge and gap below the header: both GAP (16px) */
-            /* Native resize handle at the bottom right; the first row is the drag handle. */
-            #bar { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(780px, calc(100vw - 16px));
-                   min-width: 320px; min-height: 110px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
-                   resize: both; overflow: auto; display: flex; flex-direction: column;
-                   background: #fff; color: #222; border-radius: 10px; padding: 10px; }
-            #bar.placed { transform: none; bottom: auto; }
-            #bar.sized #picker { flex: 1 1 auto; max-height: none; }
-            .row:first-child { cursor: move; touch-action: none; user-select: none; }
-            #grip { opacity: .5; font-size: 16px; }
-            .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
-            .row:first-child { margin-top: 0; }
-            #count { flex: 1; font-weight: 600; }
-            #pick { flex: 1; min-width: 160px; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-            #picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; padding: 8px;
-                      border: 1px solid #ccc; border-radius: 8px; max-height: 40vh; overflow-y: auto; }
-            #clear-picks { grid-column: 1 / -1; justify-self: start; padding: 4px 10px; }
-            #picker h3 { margin: 0 0 4px; font-weight: 600; }
-            #picker label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
-            input[type=checkbox] { accent-color: #e58325; margin: 0; }
-            button { padding: 7px 12px; border: 0; border-radius: 6px; background: #e58325; color: #fff; cursor: pointer; }
-            button.secondary { background: #e6e6e6; color: #222; }
-            button.danger { background: #c62828; }
-            button:disabled { opacity: .5; cursor: default; }
-            #status:empty { display: none; }
-            #status { margin-top: 8px; white-space: pre-line; }
-            [hidden] { display: none !important; }
+            :host { all: initial; color-scheme: light; --bg: #fff; --fg: #222; --muted: #666; --line: #ddd; --soft: #eee; }
+            /* Dark when Mealie uses its dark theme (or, outside Mealie's app, when the system is dark). */
+            :host([data-theme=dark]) { color-scheme: dark; --bg: #2b2b2b; --fg: #eee; --muted: #aaa; --line: #444; --soft: #3a3a3a; }
             @media (prefers-color-scheme: dark) {
-                #bar { background: #2b2b2b; color: #eee; }
-                #picker { border-color: #555; }
-                button.secondary { background: #444; color: #eee; }
+                :host(:not([data-theme])) { color-scheme: dark; --bg: #2b2b2b; --fg: #eee; --muted: #aaa; --line: #444; --soft: #3a3a3a; }
             }
+            * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
+            #open, #panel { position: fixed; z-index: 2147483000; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+            #open { right: 16px; top: 64px; } /* right edge and gap below the header: both GAP (16px) */
+            #panel { left: 16px; bottom: 16px; width: 360px; min-width: 280px; min-height: 0;
+                     max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
+                     resize: both; overflow: hidden; display: flex; flex-direction: column;
+                     background: var(--bg); color: var(--fg); border-radius: 10px; }
+            #panel.placed { bottom: auto; }
+            #panel.collapsed { height: auto !important; resize: none; }
+            #panel.collapsed > :not(.head) { display: none; }
+            .head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 10px; cursor: move;
+                    touch-action: none; user-select: none; border-bottom: 1px solid var(--line); }
+            #panel.collapsed .head { border-bottom: 0; }
+            .head strong { flex: 1; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+            #grip { color: var(--muted); font-size: 16px; }
+            section { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+            .grow { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+            .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+            .row > button { flex: 1; }
+            #count { margin: 0 0 6px; }
+            #filter { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+            #picker { flex: 1 1 auto; min-height: 60px; max-height: 38vh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+            #panel.sized #picker { max-height: none; }
+            #picker h3 { margin: 4px 0 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+            #picker label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; overflow-wrap: anywhere; }
+            .picked { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--muted); }
+            input[type=checkbox] { accent-color: #e58325; margin: 0; flex: none; }
+            button { padding: 7px 12px; border: 0; border-radius: 6px; background: #e58325; color: #fff; cursor: pointer; }
+            button.secondary { background: var(--soft); color: var(--fg); }
+            button.danger { background: #c62828; }
+            button.link { padding: 0; background: none; color: #e58325; text-decoration: underline; }
+            button.icon { padding: 2px 8px; background: none; color: var(--fg); font-size: 16px; }
+            button:disabled { opacity: .45; cursor: default; }
+            #delete { width: 100%; margin-top: 6px; }
+            #status { padding: 8px 10px; white-space: pre-line; }
+            #status:empty { display: none; }
+            [hidden] { display: none !important; }
         </style>
         <button id="open"></button>
-        <div id="bar" role="region" hidden>
-            <div class="row">
+        <div id="panel" role="region" hidden>
+            <div class="head">
                 <span id="grip" aria-hidden="true">⠿</span>
-                <span id="count"></span>
-                <button id="all" class="secondary"></button>
-                <button id="none" class="secondary"></button>
-                <button id="close" class="secondary">✕</button>
+                <strong id="title"></strong>
+                <button id="collapse" class="icon" aria-expanded="true">–</button>
+                <button id="close" class="icon">✕</button>
             </div>
-            <div class="row">
-                <button id="pick" class="secondary" aria-expanded="false" aria-controls="picker"></button>
-                <button id="copy" class="secondary"></button>
-                <button id="add"></button>
-                <button id="remove"></button>
+            <section>
+                <p id="count"></p>
+                <div class="row">
+                    <button id="all" class="secondary"></button>
+                    <button id="none" class="secondary"></button>
+                </div>
+            </section>
+            <section class="grow">
+                <input id="filter" type="search" autocomplete="off">
+                <div id="picker"></div>
+                <div class="picked">
+                    <span id="picked-count"></span>
+                    <button id="clear-picks" class="link"></button>
+                    <button id="copy" class="link"></button>
+                </div>
+            </section>
+            <section>
+                <div class="row">
+                    <button id="add"></button>
+                    <button id="remove"></button>
+                </div>
                 <button id="delete" class="danger"></button>
-            </div>
-            <div id="picker" hidden><button id="clear-picks" class="secondary"></button></div>
+            </section>
             <div id="status" role="status"></div>
         </div>`;
     const $ = id => shadow.getElementById(id);
     $("open").textContent = msg("selectButton");
     $("all").textContent = msg("selectAll");
     $("none").textContent = msg("selectNone");
-    $("close").title = msg("close");
-    $("close").setAttribute("aria-label", msg("close"));
+    for (const [id, key] of [["close", "close"], ["collapse", "collapse"]]) {
+        $(id).title = msg(key);
+        $(id).setAttribute("aria-label", msg(key));
+    }
+    $("filter").placeholder = msg("filterPlaceholder");
+    $("filter").setAttribute("aria-label", msg("filterPlaceholder"));
+    $("clear-picks").textContent = msg("clearPicks");
     $("copy").textContent = msg("copyButton");
-    const clearPicks = $("clear-picks"); // kept as a reference: rebuilding the picker detaches it for a moment
-    clearPicks.textContent = msg("clearPicks");
     $("copy").title = msg("copyHelp");
     $("add").textContent = msg("addButton");
     $("remove").textContent = msg("removeButton");
-    $("delete").textContent = msg("deleteButton");
-    $("bar").setAttribute("aria-label", msg("extName"));
+    $("panel").setAttribute("aria-label", msg("extName"));
     document.body.append(host);
 
-    // Position and size of the bar, remembered in this browser (localStorage of the Mealie site).
-    // Drag the first row to move it, the bottom right corner to resize it, double-click the first row to reset.
+    // Position, size and collapsed state of the panel, remembered in this browser (localStorage of the Mealie
+    // site). Drag the header to move it, the bottom right corner to resize it, double-click the header to reset.
     const LAYOUT = "mealieBulkEditor.layout";
-    const barEl = $("bar");
-    const handle = barEl.querySelector(".row");
+    const panel = $("panel");
+    const handle = panel.querySelector(".head");
     const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
     function place(left, top) {
-        barEl.classList.add("placed");
-        barEl.style.left = `${clamp(left, 0, innerWidth - barEl.offsetWidth)}px`;
-        barEl.style.top = `${clamp(top, 0, innerHeight - barEl.offsetHeight)}px`;
+        panel.classList.add("placed");
+        panel.style.left = `${clamp(left, 0, innerWidth - panel.offsetWidth)}px`;
+        panel.style.top = `${clamp(top, 0, innerHeight - panel.offsetHeight)}px`;
     }
     function saveLayout() {
         try {
-            const placed = barEl.classList.contains("placed");
+            const placed = panel.classList.contains("placed");
             localStorage.setItem(LAYOUT, JSON.stringify({
-                left: placed ? parseFloat(barEl.style.left) : null,
-                top: placed ? parseFloat(barEl.style.top) : null,
-                width: barEl.style.width || null,
-                height: barEl.style.height || null,
+                left: placed ? parseFloat(panel.style.left) : null,
+                top: placed ? parseFloat(panel.style.top) : null,
+                width: panel.style.width || null,
+                height: panel.style.height || null,
+                collapsed: panel.classList.contains("collapsed"),
             }));
         } catch { /* storage blocked: the layout just is not remembered */ }
+    }
+    function setCollapsed(on) {
+        panel.classList.toggle("collapsed", on);
+        $("collapse").textContent = on ? "+" : "–";
+        $("collapse").setAttribute("aria-expanded", String(!on));
+        const key = on ? "expand" : "collapse";
+        $("collapse").title = msg(key);
+        $("collapse").setAttribute("aria-label", msg(key));
     }
     function restoreLayout() {
         let layout = {};
         try {
             layout = JSON.parse(localStorage.getItem(LAYOUT)) || {};
         } catch { /* use the default layout */ }
-        if (layout.width) barEl.style.width = layout.width;
-        if (layout.height) barEl.style.height = layout.height;
-        barEl.classList.toggle("sized", Boolean(layout.height));
+        if (layout.width) panel.style.width = layout.width;
+        if (layout.height) panel.style.height = layout.height;
+        panel.classList.toggle("sized", Boolean(layout.height));
+        setCollapsed(Boolean(layout.collapsed));
         if (layout.left != null) place(layout.left, layout.top);
     }
     handle.addEventListener("pointerdown", event => {
         if (event.target.closest("button")) return;
-        const rect = barEl.getBoundingClientRect();
+        const rect = panel.getBoundingClientRect();
         const dx = event.clientX - rect.left;
         const dy = event.clientY - rect.top;
         handle.setPointerCapture(event.pointerId);
@@ -259,22 +294,28 @@
     });
     handle.addEventListener("dblclick", event => {
         if (event.target.closest("button")) return;
-        barEl.classList.remove("placed", "sized");
-        barEl.removeAttribute("style");
+        panel.classList.remove("placed", "sized");
+        panel.removeAttribute("style");
+        setCollapsed(false);
         try {
             localStorage.removeItem(LAYOUT);
         } catch { /* nothing stored */ }
     });
+    $("collapse").addEventListener("click", () => {
+        setCollapsed(!panel.classList.contains("collapsed"));
+        saveLayout();
+        renderBar();
+    });
     // The native resize handle writes width/height into the style attribute; store them when the user lets go.
-    barEl.addEventListener("pointerup", () => {
-        barEl.classList.toggle("sized", Boolean(barEl.style.height));
+    panel.addEventListener("pointerup", () => {
+        panel.classList.toggle("sized", Boolean(panel.style.height));
         saveLayout();
     });
-    // Keep a moved bar inside the window when it grows (picker opened) or the window shrinks.
+    // Keep a moved panel inside the window when it grows or the window shrinks.
     const keepInside = () => {
-        if (barEl.classList.contains("placed")) place(parseFloat(barEl.style.left), parseFloat(barEl.style.top));
+        if (panel.classList.contains("placed")) place(parseFloat(panel.style.left), parseFloat(panel.style.top));
     };
-    new ResizeObserver(keepInside).observe(barEl);
+    new ResizeObserver(keepInside).observe(panel);
     addEventListener("resize", keepInside);
     restoreLayout();
 
@@ -287,17 +328,23 @@
     const GAP = 16; // same distance to Mealie's header above and to the window edge on the right
     let busy = false;
     function renderBar() {
+        // Follow Mealie's own light/dark theme (Vuetify marks it on .v-application).
+        const app = document.querySelector(".v-application");
+        if (app) host.dataset.theme = app.classList.contains("v-theme--dark") ? "dark" : "light";
         $("open").hidden = selecting || cardCount === 0;
         // Top right below Mealie's header (next to "Log out"); the bottom right belongs to Mealie's "back to top" button.
         $("open").style.top = `${(document.querySelector(".v-app-bar")?.getBoundingClientRect().bottom ?? 48) + GAP}px`;
-        $("bar").hidden = !selecting;
+        panel.hidden = !selecting;
+        $("title").textContent = panel.classList.contains("collapsed")
+            ? msg("selectedShort", [String(selected.size)]) : msg("extName");
         $("count").textContent = msg("selectedCount", [String(selected.size), String(cardCount)]);
-        const names = chosen().map(p => p.item.name);
-        $("pick").textContent = (names.length ? names.join(", ") : msg("chooseOrganizer")) + " ▾";
+        const count = chosen().length;
+        $("picked-count").textContent = msg("pickedCount", [String(count)]);
+        $("clear-picks").hidden = count === 0;
+        $("delete").textContent = msg("deleteButton", [String(selected.size)]);
         for (const id of ["copy", "add", "remove", "delete"]) $(id).disabled = busy || selected.size === 0;
-        clearPicks.disabled = !names.length;
-        $("add").disabled ||= !names.length;
-        $("remove").disabled ||= !names.length;
+        $("add").disabled ||= !count;
+        $("remove").disabled ||= !count;
     }
 
     // withReload adds a reload button; brief hints disappear after a few seconds so they do not cover the page.
@@ -308,7 +355,7 @@
         $("status").textContent = text;
         if (withReload) {
             const reload = document.createElement("button");
-            reload.className = "secondary";
+            reload.className = "link";
             reload.textContent = msg("reloadPage");
             reload.addEventListener("click", () => location.reload());
             $("status").append(" ", reload);
@@ -335,39 +382,42 @@
             }
             return column;
         }));
-        $("picker").prepend(clearPicks);
+        applyFilter();
         renderBar();
     }
 
-    clearPicks.addEventListener("click", () => {
+    // Typing in the filter narrows both lists; ticked entries stay visible so nothing is ticked unseen.
+    function applyFilter() {
+        const text = $("filter").value.trim().toLowerCase();
+        for (const label of $("picker").querySelectorAll("label")) {
+            label.hidden = Boolean(text) && !label.textContent.toLowerCase().includes(text) && !label.firstChild.checked;
+        }
+    }
+    $("filter").addEventListener("input", applyFilter);
+
+    function setPicks(values) {
         picks.clear();
-        for (const box of $("picker").querySelectorAll("input")) box.checked = false;
+        for (const value of values) picks.add(value);
+        for (const box of $("picker").querySelectorAll("input")) box.checked = picks.has(box.value);
+        applyFilter();
         renderBar();
-    });
+    }
+    $("clear-picks").addEventListener("click", () => setPicks([]));
     $("picker").addEventListener("change", event => {
         if (event.target.checked) picks.add(event.target.value);
         else picks.delete(event.target.value);
         renderBar();
-    });
-    $("pick").addEventListener("click", () => {
-        $("picker").hidden = !$("picker").hidden;
-        $("pick").setAttribute("aria-expanded", String(!$("picker").hidden));
     });
 
     // Ticks exactly the categories and tags that the selected recipes have, e.g. to copy them to other recipes.
     $("copy").addEventListener("click", async () => {
         try {
             const values = B.organizerValues(await summaries([...selected]));
-            picks.clear();
-            for (const value of values) picks.add(value);
-            for (const box of $("picker").querySelectorAll("input")) box.checked = picks.has(box.value);
-            $("picker").hidden = false;
-            $("pick").setAttribute("aria-expanded", "true");
+            setPicks(values);
             setStatus(msg("copied", [String(values.length)]), false, true);
         } catch (e) {
             setStatus(`❌ ${e.message}`);
         }
-        renderBar();
     });
 
     function setSelecting(on) {

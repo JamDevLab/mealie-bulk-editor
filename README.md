@@ -16,14 +16,14 @@
 
 A browser extension for Chrome and Firefox that adds multi-select to the recipe overview of your self-hosted [Mealie](https://mealie.io) server. Select a few or a few hundred recipes and add or remove categories and tags, or delete them, without opening each recipe. Each recipe card's ⋮ menu also gets *Edit* and *Delete*, which Mealie hides in the overview.
 
-![Mealie's recipe overview with three selected recipes and the action bar](docs/screenshots/en/overview.png)
+![Mealie's recipe overview with three selected recipes and the editor panel](docs/screenshots/en/overview.png)
 
 ## Features
 
 - Click *☑ Select* at the top right of the overview, below *Log out*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipe slugs, so it stays while Mealie redraws the page during scrolling and even survives a reload. Together with Mealie's own filters you can, for example, give all recipes without a category one in a few clicks.
-- Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name. *⇩ Take over* ticks the categories and tags that the selected recipes already have, so you can copy them from one recipe (or several) to others. *Clear ticks* in the list removes all ticks at once.
+- Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name. A filter field above the lists finds an entry quickly, even with hundreds of tags. *⇩ take over from selected recipes* ticks the categories and tags that the selected recipes already have, so you can copy them from one recipe (or several) to others. *reset* removes all ticks at once.
 - While you select, every card shows its categories under the title, filled in Mealie's primary colour so they differ from the tag chips. The row is one line high, so all cards keep the same height. In the settings you can show the categories all the time.
-- You can drag the action bar by its first row, for example to the left edge so it does not cover the recipes, and resize it at its bottom right corner. The browser remembers position and size; a double-click on the first row resets them.
+- The panel starts at the bottom left. You can drag it by its header, resize it at its bottom right corner, and collapse it with *–* so only the header with the number of selected recipes is left. The browser remembers position, size and collapsed state; a double-click on the header resets them.
 - *Delete* removes all selected recipes after a confirmation that lists their names.
 - The ⋮ menu of every recipe card gets *Edit* and *Delete*, in Mealie's own menu style.
 - The popup runs a self-test: connection, token, Mealie version and how many recipe cards it recognises on the page.
@@ -120,7 +120,7 @@ Bump the version in `manifest.json` and `package.json`, update both CHANGELOGs, 
 ### Project structure
 
 - `src/bulk.js`: pure logic (card detection, Mealie URLs, tag and category changes, task runner), tested in `test/`
-- `src/content.js`: runs on the Mealie pages; selection mode, action bar, ⋮ menu
+- `src/content.js`: runs on the Mealie pages; selection mode, editor panel, ⋮ menu
 - `src/popup.*`: self-test; `src/options.*`: settings, registers the content script for the Mealie address
 - `_locales/`: English and German texts
 - `tools/`: integration test, smoke test and screenshots, icons, social preview

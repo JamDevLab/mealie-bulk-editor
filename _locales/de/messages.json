@@ -42,7 +42,7 @@
     "message": "☑ Auswählen"
   },
   "selectedCount": {
-    "message": "$1 gewählt · $2 geladen"
+    "message": "$1 von $2 geladenen Rezepten gewählt"
   },
   "selectAll": {
     "message": "Alle geladenen"
@@ -52,9 +52,6 @@
   },
   "close": {
     "message": "Schließen"
-  },
-  "chooseOrganizer": {
-    "message": "Kategorien und Tags wählen"
   },
   "categories": {
     "message": "Kategorien"
@@ -69,7 +66,7 @@
     "message": "− Entfernen"
   },
   "deleteButton": {
-    "message": "🗑 Löschen"
+    "message": "🗑 $1 Rezept(e) löschen"
   },
   "working": {
     "message": "Arbeite … $1 von $2"
@@ -132,7 +129,7 @@
     "message": "Kategorien immer auf den Rezeptkacheln anzeigen (sonst nur beim Auswählen)"
   },
   "copyButton": {
-    "message": "⇩ Übernehmen"
+    "message": "⇩ aus gewählten Rezepten übernehmen"
   },
   "copyHelp": {
     "message": "Kategorien und Tags der gewählten Rezepte anhaken, um sie danach anderen Rezepten zu geben."
@@ -141,6 +138,21 @@
     "message": "$1 Kategorien und Tags übernommen. Jetzt die Ziel-Rezepte wählen und „+ Hinzufügen“ klicken."
   },
   "clearPicks": {
-    "message": "Häkchen entfernen"
+    "message": "zurücksetzen"
+  },
+  "selectedShort": {
+    "message": "$1 gewählt"
+  },
+  "filterPlaceholder": {
+    "message": "Kategorien und Tags filtern …"
+  },
+  "pickedCount": {
+    "message": "$1 markiert"
+  },
+  "collapse": {
+    "message": "Einklappen"
+  },
+  "expand": {
+    "message": "Ausklappen"
   }
 }

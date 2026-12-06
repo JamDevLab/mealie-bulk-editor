@@ -16,14 +16,14 @@
 
 Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deines selbst gehosteten [Mealie](https://mealie.io)-Servers eine Mehrfachauswahl gibt. Wähle ein paar oder ein paar hundert Rezepte aus und füge Kategorien und Tags hinzu, entferne sie oder lösche die Rezepte, ohne jedes einzeln zu öffnen. Außerdem bekommt das ⋮-Menü jeder Rezeptkachel *Bearbeiten* und *Löschen*, die Mealie in der Übersicht ausblendet.
 
-![Mealies Rezeptübersicht mit drei ausgewählten Rezepten und der Aktionsleiste](docs/screenshots/de/overview.png)
+![Mealies Rezeptübersicht mit drei ausgewählten Rezepten und dem Bearbeiten-Panel](docs/screenshots/de/overview.png)
 
 ## Funktionen
 
 - Oben rechts in der Übersicht unter *Abmelden* auf *☑ Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezept-Slugs. Sie bleibt deshalb erhalten, wenn Mealie die Seite beim Scrollen neu zeichnet, und übersteht sogar ein Neuladen. Zusammen mit Mealies eigenen Filtern bekommen so zum Beispiel alle Rezepte ohne Kategorie mit wenigen Klicks eine.
-- Mehrere Kategorien und Tags auf einmal anhaken und bei allen gewählten Rezepten hinzufügen oder entfernen. Rezepte, die schon passen, werden übersprungen, Fehler stehen mit dem Rezeptnamen da. *⇩ Übernehmen* hakt die Kategorien und Tags an, die die gewählten Rezepte schon haben. So überträgst du sie von einem Rezept (oder mehreren) auf andere. *Häkchen entfernen* in der Liste nimmt alle Häkchen auf einmal weg.
+- Mehrere Kategorien und Tags auf einmal anhaken und bei allen gewählten Rezepten hinzufügen oder entfernen. Rezepte, die schon passen, werden übersprungen, Fehler stehen mit dem Rezeptnamen da. Ein Filterfeld über den Listen findet einen Eintrag schnell, auch bei Hunderten Tags. *⇩ aus gewählten Rezepten übernehmen* markiert die Kategorien und Tags, die die gewählten Rezepte schon haben. So überträgst du sie von einem Rezept (oder mehreren) auf andere. *zurücksetzen* hebt alle Markierungen auf einmal auf.
 - Beim Auswählen zeigt jede Kachel unter dem Titel ihre Kategorien, ausgefüllt in Mealies Hauptfarbe, damit sie sich von den Tag-Chips abheben. Die Chips stehen in einer einzigen Zeile, alle Kacheln bleiben also gleich hoch. In den Einstellungen lassen sich die Kategorien dauerhaft einblenden.
-- Die Aktionsleiste lässt sich an ihrer ersten Zeile verschieben, zum Beispiel an den linken Rand, damit sie keine Rezepte verdeckt, und an der rechten unteren Ecke in der Größe ändern. Der Browser merkt sich Position und Größe; ein Doppelklick auf die erste Zeile setzt beides zurück.
+- Das Panel startet unten links. Du kannst es an der Kopfzeile verschieben, an der rechten unteren Ecke in der Größe ändern und mit *–* einklappen, dann bleibt nur die Kopfzeile mit der Zahl der gewählten Rezepte. Der Browser merkt sich Position, Größe und den eingeklappten Zustand; ein Doppelklick auf die Kopfzeile setzt alles zurück.
 - *Löschen* entfernt alle gewählten Rezepte nach einer Rückfrage, die ihre Namen auflistet.
 - Das ⋮-Menü jeder Rezeptkachel bekommt *Bearbeiten* und *Löschen*, im Stil von Mealies eigenem Menü.
 - Das Popup macht einen Selbsttest: Verbindung, Token, Mealie-Version und wie viele Rezeptkacheln es auf der Seite erkennt.
@@ -120,7 +120,7 @@ Version in `manifest.json` und `package.json` erhöhen, beide CHANGELOGs ergänz
 ### Projektstruktur
 
 - `src/bulk.js`: reine Logik (Kachelerkennung, Mealie-URLs, Tag- und Kategorie-Änderungen, Aufgaben-Runner), getestet in `test/`
-- `src/content.js`: läuft auf den Mealie-Seiten; Auswahlmodus, Aktionsleiste, ⋮-Menü
+- `src/content.js`: läuft auf den Mealie-Seiten; Auswahlmodus, Bearbeiten-Panel, ⋮-Menü
 - `src/popup.*`: Selbsttest; `src/options.*`: Einstellungen, registriert das Content-Script für die Mealie-Adresse
 - `_locales/`: englische und deutsche Texte
 - `tools/`: Integrationstest, Smoke-Test und Screenshots, Icons, Social Preview

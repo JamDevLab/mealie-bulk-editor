@@ -100,7 +100,7 @@ try {
     await waitFor(`${bar}.querySelectorAll("#picker input").length >= 2`, "categories and tags in the bar");
     await clickCard(slugs[0]);
     await clickCard(slugs[1]);
-    assert.match(await chrome.eval(`${bar}.getElementById("count").textContent`), /^2 selected/);
+    assert.match(await chrome.eval(`${bar}.getElementById("count").textContent`), /^2 of /);
     assert.equal(await chrome.eval(`location.pathname`), `/g/${groupSlug}`, "selection click does not open the recipe");
 
     // Ticks exactly the given "kind:id" boxes in the category/tag picker.

@@ -161,12 +161,15 @@ try {
         await waitFor(`${bar}.querySelectorAll("#picker input:checked").length === 1`, "take over");
         assert.equal(await chrome.eval(`${bar}.querySelector("#picker input:checked").value`), `categories:${demo.categories[1]}`);
         assert.ok(await chrome.eval(`${bar}.getElementById("status").textContent !== ""`), "take-over hint shown");
-        await chrome.eval(`${bar}.getElementById("clear-picks").click(); ${bar}.getElementById("pick").click()`);
+        await chrome.eval(`${bar}.getElementById("clear-picks").click()`);
         assert.equal(await chrome.eval(`${bar}.querySelectorAll("#picker input:checked").length`), 0, "clear ticks");
         await chrome.eval(`${bar}.getElementById("none").click()`);
         for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
+        // The filter narrows both lists; ticked entries stay visible.
+        await chrome.eval(`(() => { const f = ${bar}.getElementById("filter"); f.value = ${JSON.stringify(demo.tags[1].slice(0, 4))}; f.dispatchEvent(new Event("input")); })()`);
+        assert.equal(await chrome.eval(`[...${bar}.querySelectorAll("#picker label")].filter(l => !l.hidden).length`), 1, "filter shows one entry");
+        await chrome.eval(`(() => { const f = ${bar}.getElementById("filter"); f.value = ""; f.dispatchEvent(new Event("input")); })()`);
         // Several categories and tags at once.
-        await chrome.eval(`${bar}.getElementById("pick").click()`);
         for (const value of [`categories:${demo.pick}`, `categories:${demo.categories[2]}`, `tags:${demo.tags[1]}`]) {
             await chrome.eval(`${bar}.querySelector('#picker input[value="${value}"]').click()`);
         }
@@ -174,16 +177,16 @@ try {
         await waitFor(`/✅/.test(${bar}.getElementById("status").textContent)`, "add finished");
         const patches = await chrome.eval(`window.__patches`);
         assert.equal(patches.length, 3, "one PATCH per selected recipe");
-        // Drag the bar by its first row to the bottom left; the position is remembered.
+        // Drag the panel by its header; the position is remembered.
         const grip = await chrome.eval(`(() => { const r = ${bar}.getElementById("grip").getBoundingClientRect(); return { x: r.x + 4, y: r.y + 6 }; })()`);
         const mouse = (type, x, y) => chrome.cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
         await mouse("mousePressed", grip.x, grip.y);
         await mouse("mouseMoved", grip.x - 120, grip.y - 20);
         await mouse("mouseMoved", 30, 700 - 240);
         await mouse("mouseReleased", 30, 700 - 240);
-        assert.ok(await chrome.eval(`${bar}.getElementById("bar").classList.contains("placed")`), "bar was moved");
+        assert.ok(await chrome.eval(`${bar}.getElementById("panel").classList.contains("placed")`), "panel was moved");
         assert.ok(JSON.parse(await chrome.eval(`localStorage.getItem("mealieBulkEditor.layout")`)).left < 40, "position stored");
-        assert.ok(await chrome.eval(`${bar}.getElementById("bar").getBoundingClientRect().bottom <= innerHeight`), "bar stays inside the window");
+        assert.ok(await chrome.eval(`${bar}.getElementById("panel").getBoundingClientRect().bottom <= innerHeight`), "panel stays inside the window");
         assert.ok(await chrome.eval(`${bar}.getElementById("open").style.top === "72px"`), "Select button 16px below the header");
         const org = name => ({ id: name, name, slug: name.toLowerCase() });
         assert.deepEqual(patches[0][1], { recipeCategory: [org(demo.pick), org(demo.categories[2])], tags: [org(demo.tags[1])] });
@@ -195,7 +198,11 @@ try {
             await chrome.screenshot(path.join(ROOT, ".tools", "dark-bar.png"), 1100, 700);
             await chrome.cdp("Emulation.setEmulatedMedia", { features: [] });
         }
-        await chrome.eval(`${bar}.getElementById("pick").click()`);
+        // Collapsed, only the header with the count is left.
+        await chrome.eval(`${bar}.getElementById("collapse").click()`);
+        assert.ok(await chrome.eval(`${bar}.getElementById("add").offsetParent === null`), "collapsed hides the actions");
+        assert.match(await chrome.eval(`${bar}.getElementById("title").textContent`), /^3 /, "collapsed header shows the count");
+        await chrome.eval(`${bar}.getElementById("collapse").click()`);
 
         // ⋮ menu with Edit and Delete.
         await chrome.eval(`${bar}.getElementById("close").click()`);

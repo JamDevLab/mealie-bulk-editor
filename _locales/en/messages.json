@@ -42,7 +42,7 @@
     "message": "☑ Select"
   },
   "selectedCount": {
-    "message": "$1 selected · $2 loaded"
+    "message": "$1 of $2 loaded recipes selected"
   },
   "selectAll": {
     "message": "All loaded"
@@ -52,9 +52,6 @@
   },
   "close": {
     "message": "Close"
-  },
-  "chooseOrganizer": {
-    "message": "Choose categories and tags"
   },
   "categories": {
     "message": "Categories"
@@ -69,7 +66,7 @@
     "message": "− Remove"
   },
   "deleteButton": {
-    "message": "🗑 Delete"
+    "message": "🗑 Delete $1 recipe(s)"
   },
   "working": {
     "message": "Working … $1 of $2"
@@ -132,7 +129,7 @@
     "message": "Always show categories on the recipe cards (otherwise only while selecting)"
   },
   "copyButton": {
-    "message": "⇩ Take over"
+    "message": "⇩ take over from selected recipes"
   },
   "copyHelp": {
     "message": "Tick the categories and tags of the selected recipes, to add them to other recipes next."
@@ -141,6 +138,21 @@
     "message": "$1 categories and tags taken over. Now select the target recipes and click “+ Add”."
   },
   "clearPicks": {
-    "message": "Clear ticks"
+    "message": "reset"
+  },
+  "selectedShort": {
+    "message": "$1 selected"
+  },
+  "filterPlaceholder": {
+    "message": "Filter categories and tags …"
+  },
+  "pickedCount": {
+    "message": "$1 ticked"
+  },
+  "collapse": {
+    "message": "Collapse"
+  },
+  "expand": {
+    "message": "Expand"
   }
 }
