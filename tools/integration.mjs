@@ -74,23 +74,27 @@ const clickCard = slug => chrome.eval(`(document.querySelector('a[data-mbe-slug=
 
 try {
     await chrome.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await chrome.cdp("Page.navigate", { url: `${base}/login` });
-    await waitFor(`!!document.querySelector("input[name=password]")`, "login form");
-    await chrome.eval(`(() => {
-        const set = (name, value) => {
-            const el = document.querySelector("input[name=" + name + "]");
-            el.value = value;
-            el.dispatchEvent(new Event("input", { bubbles: true }));
-        };
-        set("username", ${JSON.stringify(USER)});
-        set("password", ${JSON.stringify(PASSWORD)});
-        document.querySelector("button[type=submit]").click();
-    })()`);
-    // A fresh Mealie sends the admin to a first-login setup page instead of /g/...; any page but /login means logged in.
-    await waitFor(`location.pathname !== "/login"`, "login redirect");
-
-    await chrome.cdp("Page.navigate", { url: `${base}/g/${groupSlug}` });
-    await waitFor(`[...document.querySelectorAll("a[href]")].filter(a => /\\/r\\/ci-/.test(a.getAttribute("href"))).length >= 3`, "recipe cards");
+    // Open the overview and log in through the form whenever Mealie shows /login instead. Right after a fresh
+    // start Mealie sometimes sends the browser back to /login once more (session not stored yet).
+    const ciCards = `[...document.querySelectorAll("a[href]")].filter(a => /\\/r\\/ci-/.test(a.getAttribute("href"))).length >= 3`;
+    for (let attempt = 1; ; attempt++) {
+        await chrome.cdp("Page.navigate", { url: `${base}/g/${groupSlug}` });
+        await waitFor(`(${ciCards}) || !!document.querySelector("input[name=password]")`, "recipe cards or login form");
+        if (await chrome.eval(ciCards)) break;
+        if (attempt === 4) throw new Error("Still on the login page after 3 logins");
+        await chrome.eval(`(() => {
+            const set = (name, value) => {
+                const el = document.querySelector("input[name=" + name + "]");
+                el.value = value;
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+            };
+            set("username", ${JSON.stringify(USER)});
+            set("password", ${JSON.stringify(PASSWORD)});
+            document.querySelector("button[type=submit]").click();
+        })()`);
+        // A fresh Mealie sends the admin to a first-login setup page instead of /g/...; any page but /login means logged in.
+        await waitFor(`location.pathname !== "/login"`, "login redirect");
+    }
     await inject();
     const cards = await chrome.eval(`MealieBulk.findCards(document).map(c => c.slug)`);
     for (const slug of slugs) assert.ok(cards.includes(slug), `card detector finds ${slug} (found: ${cards})`);
