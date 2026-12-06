@@ -55,9 +55,9 @@
             content: "✓"; position: absolute; z-index: 5; top: 6px; left: 6px; width: 26px; height: 26px;
             border-radius: 50%; background: #e58325; color: #fff; font: bold 16px/26px sans-serif; text-align: center;
         }
-        [data-mbe-cats] { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; height: 24px; padding: 2px 16px 0; box-sizing: content-box; }
+        [data-mbe-cats] { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; align-items: center; height: 28px; padding: 0 16px; box-sizing: content-box; }
         [data-mbe-cats] > * { flex: none; }
-        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #e58325; color: #fff; font-size: 12px; line-height: 20px; }`;
+        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #1976d2; color: #fff; font-size: 12px; line-height: 20px; }`;
     document.head.append(style);
 
     // Categories per slug, loaded in batches for the cards on the page.
@@ -107,10 +107,10 @@
                 chip.classList.remove("mr-1", "mt-1");
                 const content = chip.querySelector(".v-chip__content") || chip;
                 content.textContent = cat.name;
-                // Mealie's primary colour instead of the tags' accent colour, from the theme, so it fits light and
-                // dark mode. "important" beats Vuetify's bg-* classes.
-                chip.style.setProperty("background", "rgb(var(--v-theme-primary, 229, 131, 37))", "important");
-                chip.style.setProperty("color", "rgb(var(--v-theme-on-primary, 255, 255, 255))", "important");
+                // Mealie's "info" blue from the theme: differs from the tags' colour and from Mealie's orange, and
+                // fits light and dark mode. "important" beats Vuetify's bg-* classes.
+                chip.style.setProperty("background", "rgb(var(--v-theme-info, 25, 118, 210))", "important");
+                chip.style.setProperty("color", "rgb(var(--v-theme-on-info, 255, 255, 255))", "important");
             } else {
                 chip = Object.assign(document.createElement("span"), { className: "mbe-chip", textContent: cat.name });
             }
@@ -151,12 +151,12 @@
             * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
             #open, #panel { position: fixed; z-index: 2147483000; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
             #open { right: 16px; top: 64px; } /* right edge and gap below the header: both GAP (16px) */
-            #panel { left: 16px; bottom: 16px; width: 360px; min-width: 280px; min-height: 0;
+            #panel { left: 16px; bottom: 16px; width: 360px; min-width: 300px; min-height: 340px; /* below this the lists and buttons no longer fit */
                      max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
                      resize: both; overflow: hidden; display: flex; flex-direction: column;
                      background: var(--bg); color: var(--fg); border-radius: 10px; }
             #panel.placed { bottom: auto; }
-            #panel.collapsed { height: auto !important; resize: none; }
+            #panel.collapsed { height: auto !important; min-height: 0; resize: none; }
             #panel.collapsed > :not(.head) { display: none; }
             .head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 10px; cursor: move;
                     touch-action: none; user-select: none; border-bottom: 1px solid var(--line); }
