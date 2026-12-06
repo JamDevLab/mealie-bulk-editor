@@ -138,6 +138,9 @@
     "message": "Tick the categories and tags of the selected recipes, to add them to other recipes next."
   },
   "copied": {
-    "message": "$1 categories and tags taken over. Now select the recipes that should get them and click “+ Add”."
+    "message": "$1 categories and tags taken over. Now select the target recipes and click “+ Add”."
+  },
+  "clearPicks": {
+    "message": "Clear ticks"
   }
 }

@@ -160,7 +160,9 @@ try {
         await chrome.eval(`${bar}.getElementById("copy").click()`);
         await waitFor(`${bar}.querySelectorAll("#picker input:checked").length === 1`, "take over");
         assert.equal(await chrome.eval(`${bar}.querySelector("#picker input:checked").value`), `categories:${demo.categories[1]}`);
-        await chrome.eval(`${bar}.querySelector("#picker input:checked").click(); ${bar}.getElementById("pick").click()`);
+        assert.ok(await chrome.eval(`${bar}.getElementById("status").textContent !== ""`), "take-over hint shown");
+        await chrome.eval(`${bar}.getElementById("clear-picks").click(); ${bar}.getElementById("pick").click()`);
+        assert.equal(await chrome.eval(`${bar}.querySelectorAll("#picker input:checked").length`), 0, "clear ticks");
         await chrome.eval(`${bar}.getElementById("none").click()`);
         for (const i of [0, 3, 6]) await chrome.eval(`document.querySelectorAll(".v-card .img")[${i}].click()`);
         // Several categories and tags at once.
@@ -181,6 +183,7 @@ try {
         await mouse("mouseReleased", 30, 700 - 240);
         assert.ok(await chrome.eval(`${bar}.getElementById("bar").classList.contains("placed")`), "bar was moved");
         assert.ok(JSON.parse(await chrome.eval(`localStorage.getItem("mealieBulkEditor.layout")`)).left < 40, "position stored");
+        assert.ok(await chrome.eval(`${bar}.getElementById("bar").getBoundingClientRect().bottom <= innerHeight`), "bar stays inside the window");
         assert.ok(await chrome.eval(`${bar}.getElementById("open").style.top === "64px"`), "Select button below the header");
         const org = name => ({ id: name, name, slug: name.toLowerCase() });
         assert.deepEqual(patches[0][1], { recipeCategory: [org(demo.pick), org(demo.categories[2])], tags: [org(demo.tags[1])] });

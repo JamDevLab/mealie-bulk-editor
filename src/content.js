@@ -160,6 +160,7 @@
             #pick { flex: 1; min-width: 160px; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
             #picker { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; padding: 8px;
                       border: 1px solid #ccc; border-radius: 8px; max-height: 40vh; overflow-y: auto; }
+            #clear-picks { grid-column: 1 / -1; justify-self: start; padding: 4px 10px; }
             #picker h3 { margin: 0 0 4px; font-weight: 600; }
             #picker label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
             input[type=checkbox] { accent-color: #e58325; margin: 0; }
@@ -192,7 +193,7 @@
                 <button id="remove"></button>
                 <button id="delete" class="danger"></button>
             </div>
-            <div id="picker" hidden></div>
+            <div id="picker" hidden><button id="clear-picks" class="secondary"></button></div>
             <div id="status" role="status"></div>
         </div>`;
     const $ = id => shadow.getElementById(id);
@@ -202,6 +203,8 @@
     $("close").title = msg("close");
     $("close").setAttribute("aria-label", msg("close"));
     $("copy").textContent = msg("copyButton");
+    const clearPicks = $("clear-picks"); // kept as a reference: rebuilding the picker detaches it for a moment
+    clearPicks.textContent = msg("clearPicks");
     $("copy").title = msg("copyHelp");
     $("add").textContent = msg("addButton");
     $("remove").textContent = msg("removeButton");
@@ -218,7 +221,7 @@
     function place(left, top) {
         barEl.classList.add("placed");
         barEl.style.left = `${clamp(left, 0, innerWidth - barEl.offsetWidth)}px`;
-        barEl.style.top = `${clamp(top, 0, innerHeight - 40)}px`;
+        barEl.style.top = `${clamp(top, 0, innerHeight - barEl.offsetHeight)}px`;
     }
     function saveLayout() {
         try {
@@ -267,6 +270,12 @@
         barEl.classList.toggle("sized", Boolean(barEl.style.height));
         saveLayout();
     });
+    // Keep a moved bar inside the window when it grows (picker opened) or the window shrinks.
+    const keepInside = () => {
+        if (barEl.classList.contains("placed")) place(parseFloat(barEl.style.left), parseFloat(barEl.style.top));
+    };
+    new ResizeObserver(keepInside).observe(barEl);
+    addEventListener("resize", keepInside);
     restoreLayout();
 
     // The chosen categories and tags as [{ kind, item }].
@@ -285,11 +294,16 @@
         const names = chosen().map(p => p.item.name);
         $("pick").textContent = (names.length ? names.join(", ") : msg("chooseOrganizer")) + " ▾";
         for (const id of ["copy", "add", "remove", "delete"]) $(id).disabled = busy || selected.size === 0;
+        clearPicks.disabled = !names.length;
         $("add").disabled ||= !names.length;
         $("remove").disabled ||= !names.length;
     }
 
-    function setStatus(text, withReload = false) {
+    // withReload adds a reload button; brief hints disappear after a few seconds so they do not cover the page.
+    let statusTimer = null;
+    function setStatus(text, withReload = false, brief = false) {
+        clearTimeout(statusTimer);
+        if (brief) statusTimer = setTimeout(() => setStatus(""), 6000);
         $("status").textContent = text;
         if (withReload) {
             const reload = document.createElement("button");
@@ -320,9 +334,15 @@
             }
             return column;
         }));
+        $("picker").prepend(clearPicks);
         renderBar();
     }
 
+    clearPicks.addEventListener("click", () => {
+        picks.clear();
+        for (const box of $("picker").querySelectorAll("input")) box.checked = false;
+        renderBar();
+    });
     $("picker").addEventListener("change", event => {
         if (event.target.checked) picks.add(event.target.value);
         else picks.delete(event.target.value);
@@ -342,7 +362,7 @@
             for (const box of $("picker").querySelectorAll("input")) box.checked = picks.has(box.value);
             $("picker").hidden = false;
             $("pick").setAttribute("aria-expanded", "true");
-            setStatus(msg("copied", [String(values.length)]));
+            setStatus(msg("copied", [String(values.length)]), false, true);
         } catch (e) {
             setStatus(`❌ ${e.message}`);
         }

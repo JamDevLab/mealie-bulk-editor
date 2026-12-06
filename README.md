@@ -21,7 +21,7 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 ## Features
 
 - Click *☑ Select* at the top right of the overview, below *Log out*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipe slugs, so it stays while Mealie redraws the page during scrolling and even survives a reload. Together with Mealie's own filters you can, for example, give all recipes without a category one in a few clicks.
-- Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name. *⇩ Take over* ticks the categories and tags that the selected recipes already have, so you can copy them from one recipe (or several) to others.
+- Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name. *⇩ Take over* ticks the categories and tags that the selected recipes already have, so you can copy them from one recipe (or several) to others. *Clear ticks* in the list removes all ticks at once.
 - While you select, every card shows its categories under the title, filled in Mealie's primary colour so they differ from the tag chips. The row is one line high, so all cards keep the same height. In the settings you can show the categories all the time.
 - You can drag the action bar by its first row, for example to the left edge so it does not cover the recipes, and resize it at its bottom right corner. The browser remembers position and size; a double-click on the first row resets them.
 - *Delete* removes all selected recipes after a confirmation that lists their names.

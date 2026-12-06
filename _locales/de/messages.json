@@ -138,6 +138,9 @@
     "message": "Kategorien und Tags der gewählten Rezepte anhaken, um sie danach anderen Rezepten zu geben."
   },
   "copied": {
-    "message": "$1 Kategorien und Tags übernommen. Wähle jetzt die Rezepte, die sie bekommen sollen, und klicke auf „+ Hinzufügen“."
+    "message": "$1 Kategorien und Tags übernommen. Jetzt die Ziel-Rezepte wählen und „+ Hinzufügen“ klicken."
+  },
+  "clearPicks": {
+    "message": "Häkchen entfernen"
   }
 }
