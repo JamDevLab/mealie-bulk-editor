@@ -1,4 +1,3 @@
-<!-- Template from the playbook. Replace all placeholders in double curly braces. Source: GutKeeper. -->
 # Security Policy
 
 **Supported:** only the latest release ([Releases](https://github.com/JamDevLab/mealie-bulk-editor/releases)). Please update first.

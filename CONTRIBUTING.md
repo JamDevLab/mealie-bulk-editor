@@ -1,4 +1,3 @@
-<!-- Template from the playbook. Replace all placeholders in double curly braces. Source: Bona Nox. -->
 # Contributing / Mitwirken
 
 **English** · [Deutsch](#deutsch)
