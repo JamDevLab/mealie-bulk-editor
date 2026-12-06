@@ -1,0 +1,42 @@
+// Self-test: is the extension configured, does Mealie answer, is its version tested, are cards recognised?
+import { msg } from "./i18n.js";
+
+const B = globalThis.MealieBulk;
+const checks = document.getElementById("checks");
+const openBtn = document.getElementById("open-mealie");
+document.getElementById("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+
+const show = text => checks.append(Object.assign(document.createElement("li"), { textContent: text }));
+
+async function selfTest() {
+    const { mealieUrl, mealieToken } = await chrome.storage.local.get(["mealieUrl", "mealieToken"]);
+    const base = B.normalizeBase(mealieUrl || "");
+    if (!base || !mealieToken) return show(msg("notConfigured"));
+    const headers = { Authorization: `Bearer ${mealieToken}` };
+
+    try {
+        const about = await (await fetch(B.api(base, "app/about"))).json();
+        show(B.isTested(about.version) ? msg("versionOk", [about.version]) : msg("versionUntested", [about.version, B.TESTED_VERSION]));
+        const self = await fetch(B.api(base, "users/self"), { headers });
+        if (!self.ok) return show(msg("tokenInvalid", [String(self.status)]));
+    } catch (e) {
+        return show(msg("connectionFailed", [e.message]));
+    }
+
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    // tab.url is only visible for sites the extension has access to, i.e. the Mealie server.
+    if (!tab?.url || new URL(tab.url).origin !== new URL(base).origin) {
+        show(msg("notOnMealie"));
+        openBtn.hidden = false;
+        openBtn.addEventListener("click", () => chrome.tabs.create({ url: base }));
+        return;
+    }
+    try {
+        const { cards } = await chrome.tabs.sendMessage(tab.id, "status");
+        show(cards ? msg("cardsFound", [String(cards)]) : msg("noCardsFound"));
+    } catch {
+        show(msg("reloadMealie"));
+    }
+}
+
+selfTest();

@@ -1,0 +1,125 @@
+{
+  "extName": {
+    "message": "Mealie Bulk Editor"
+  },
+  "extDescription": {
+    "message": "Mealie-Rezepte in der Übersicht gesammelt bearbeiten: Tags und Kategorien setzen oder entfernen, löschen, bearbeiten."
+  },
+  "settingsButton": {
+    "message": "Einstellungen"
+  },
+  "notConfigured": {
+    "message": "⚙️ Trage zuerst Mealie-Adresse und API-Token in den Einstellungen ein."
+  },
+  "connectionFailed": {
+    "message": "❌ Mealie ist nicht erreichbar ($1)."
+  },
+  "versionOk": {
+    "message": "✅ Mealie $1"
+  },
+  "versionUntested": {
+    "message": "⚠️ Mealie $1 ist neuer als die getestete Version $2. Wenn etwas nicht funktioniert, bitte ein Issue anlegen."
+  },
+  "tokenInvalid": {
+    "message": "❌ Mealie hat den API-Token abgelehnt ($1)."
+  },
+  "notOnMealie": {
+    "message": "ℹ️ Öffne deine Mealie-Rezeptübersicht und klicke auf „Auswählen“."
+  },
+  "openMealie": {
+    "message": "Mealie öffnen"
+  },
+  "cardsFound": {
+    "message": "✅ $1 Rezeptkacheln auf dieser Seite erkannt."
+  },
+  "noCardsFound": {
+    "message": "⚠️ Keine Rezeptkacheln auf dieser Seite erkannt. Öffne die Rezeptübersicht; bist du schon dort, hat Mealie vielleicht sein Layout geändert."
+  },
+  "reloadMealie": {
+    "message": "🔄 Lade die Mealie-Seite einmal neu, damit der Editor startet."
+  },
+  "selectButton": {
+    "message": "☑ Auswählen"
+  },
+  "selectedCount": {
+    "message": "$1 gewählt · $2 geladen"
+  },
+  "selectAll": {
+    "message": "Alle geladenen"
+  },
+  "selectNone": {
+    "message": "Keine"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "chooseOrganizer": {
+    "message": "Kategorie oder Tag …"
+  },
+  "categories": {
+    "message": "Kategorien"
+  },
+  "tags": {
+    "message": "Tags"
+  },
+  "addButton": {
+    "message": "+ Hinzufügen"
+  },
+  "removeButton": {
+    "message": "− Entfernen"
+  },
+  "deleteButton": {
+    "message": "🗑 Löschen"
+  },
+  "working": {
+    "message": "Arbeite … $1 von $2"
+  },
+  "changeSummary": {
+    "message": "✅ $1 geändert, $2 schon richtig, $3 fehlgeschlagen."
+  },
+  "deleteSummary": {
+    "message": "✅ $1 gelöscht, $3 fehlgeschlagen."
+  },
+  "failedList": {
+    "message": "Fehlgeschlagen: $1"
+  },
+  "reloadPage": {
+    "message": "Seite neu laden"
+  },
+  "confirmDelete": {
+    "message": "$1 Rezept(e) endgültig löschen? Das lässt sich nicht rückgängig machen.\n\n$2"
+  },
+  "organizersFailed": {
+    "message": "❌ Kategorien und Tags konnten nicht geladen werden ($1)."
+  },
+  "menuEdit": {
+    "message": "Bearbeiten"
+  },
+  "menuDelete": {
+    "message": "Löschen"
+  },
+  "optionsTitle": {
+    "message": "Mealie Bulk Editor – Einstellungen"
+  },
+  "mealieAddress": {
+    "message": "Mealie-Adresse"
+  },
+  "apiToken": {
+    "message": "API-Token"
+  },
+  "tokenHelp": {
+    "message": "Mealie → Profil → API-Tokens. Am besten ein eigener Token nur für diese Erweiterung, dann kannst du ihn einzeln sperren."
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "saved": {
+    "message": "✅ Gespeichert. Lade deine Mealie-Seite neu."
+  },
+  "savedNoPermission": {
+    "message": "⚠️ Gespeichert, aber ohne Zugriff auf den Mealie-Server kann die Erweiterung dort nicht arbeiten."
+  },
+  "invalidAddress": {
+    "message": "Gib eine gültige http(s)-Adresse ein."
+  }
+}

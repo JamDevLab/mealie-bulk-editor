@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title data-i18n="optionsTitle"></title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="options">
+    <h1 data-i18n="optionsTitle"></h1>
+    <form id="form">
+        <label for="url" data-i18n="mealieAddress"></label>
+        <input id="url" type="url" placeholder="http://mealie.local:9000" required>
+        <label for="token" data-i18n="apiToken"></label>
+        <input id="token" type="password" autocomplete="off" required aria-describedby="token-help">
+        <p class="muted" id="token-help" data-i18n="tokenHelp"></p>
+        <button type="submit" data-i18n="save"></button>
+    </form>
+    <p id="status" role="status"></p>
+    <script src="bulk.js"></script>
+    <script type="module" src="options.js"></script>
+</body>
+</html>

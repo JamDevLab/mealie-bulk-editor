@@ -1,0 +1,40 @@
+import { msg } from "./i18n.js";
+
+const B = globalThis.MealieBulk;
+const urlEl = document.getElementById("url");
+const tokenEl = document.getElementById("token");
+const statusEl = document.getElementById("status");
+
+// storage.local, not sync: the token should not travel through browser sync.
+chrome.storage.local.get(["mealieUrl", "mealieToken"]).then(({ mealieUrl, mealieToken }) => {
+    urlEl.value = mealieUrl || "";
+    tokenEl.value = mealieToken || "";
+});
+
+document.getElementById("form").addEventListener("submit", event => {
+    event.preventDefault();
+    const base = B.normalizeBase(urlEl.value);
+    if (!base) {
+        statusEl.textContent = `❌ ${msg("invalidAddress")}`;
+        return;
+    }
+    const pattern = B.originPattern(base);
+    // permissions.request must run directly in the submit handler, before any await (Firefox drops the user gesture otherwise).
+    chrome.permissions.request({ origins: [pattern] }).then(async granted => {
+        await chrome.storage.local.set({ mealieUrl: base, mealieToken: tokenEl.value.trim() });
+        if (!granted) {
+            statusEl.textContent = msg("savedNoPermission");
+            return;
+        }
+        // The content script runs on the Mealie server only. The browser keeps this registration across restarts.
+        await chrome.scripting.unregisterContentScripts({ ids: ["mealie"] }).catch(() => {});
+        await chrome.scripting.registerContentScripts([{
+            id: "mealie",
+            matches: [pattern],
+            js: ["src/bulk.js", "src/content.js"],
+            runAt: "document_idle",
+            persistAcrossSessions: true,
+        }]);
+        statusEl.textContent = msg("saved");
+    });
+});
