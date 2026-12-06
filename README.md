@@ -22,7 +22,7 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 
 - **Selection mode**: click *Select*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipes, so it stays while you scroll and even after reloading the page. Combined with Mealie's own filters, this tags all recipes without a category in a few clicks.
 - **Tags and categories**: tick several at once and add or remove them for all selected recipes; recipes that already match are skipped, failures are listed by name.
-- **Categories on the cards**: while selecting, each card shows its categories (outlined, next to Mealie's tag chips); optionally always.
+- **Categories on the cards**: while selecting, each card shows its categories (in Mealie's primary colour, next to its tag chips, in one line so all cards keep the same height); optionally always.
 - **Delete**: for all selected recipes after a confirmation that names them.
 - **⋮ menu**: *Edit* and *Delete* on every recipe card.
 - **Self-test**: the popup checks the connection, the token, the Mealie version and whether the recipe cards are recognised.

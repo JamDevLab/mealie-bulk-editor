@@ -22,7 +22,7 @@ Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deine
 
 - **Auswahlmodus**: auf *Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezepte und bleibt deshalb beim Scrollen und sogar nach dem Neuladen der Seite erhalten. Zusammen mit Mealies eigenen Filtern sind so zum Beispiel alle Rezepte ohne Kategorie in wenigen Klicks verschlagwortet.
 - **Tags und Kategorien**: mehrere auf einmal anhaken und für alle gewählten Rezepte hinzufügen oder entfernen; Rezepte, die schon passen, werden übersprungen, Fehler werden mit Namen aufgelistet.
-- **Kategorien auf den Kacheln**: beim Auswählen zeigt jede Kachel ihre Kategorien (umrandet, neben Mealies Tag-Chips); auf Wunsch immer.
+- **Kategorien auf den Kacheln**: beim Auswählen zeigt jede Kachel ihre Kategorien (in Mealies Hauptfarbe neben den Tag-Chips, in einer Zeile, damit alle Kacheln gleich hoch bleiben); auf Wunsch immer.
 - **Löschen**: alle gewählten Rezepte nach einer Rückfrage, die sie beim Namen nennt.
 - **⋮-Menü**: *Bearbeiten* und *Löschen* auf jeder Rezeptkachel.
 - **Selbsttest**: das Popup prüft Verbindung, Token, Mealie-Version und ob die Rezeptkacheln erkannt werden.

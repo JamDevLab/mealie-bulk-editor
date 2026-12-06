@@ -55,8 +55,9 @@
             content: "✓"; position: absolute; z-index: 5; top: 6px; left: 6px; width: 26px; height: 26px;
             border-radius: 50%; background: #e58325; color: #fff; font: bold 16px/26px sans-serif; text-align: center;
         }
-        [data-mbe-cats] { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 16px 0; }
-        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; color: #007a99; box-shadow: inset 0 0 0 1px currentColor; font-size: 12px; line-height: 20px; }`;
+        [data-mbe-cats] { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; height: 24px; padding: 2px 16px 0; box-sizing: content-box; }
+        [data-mbe-cats] > * { flex: none; }
+        [data-mbe-cats] .mbe-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #e58325; color: #fff; font-size: 12px; line-height: 20px; }`;
     document.head.append(style);
 
     // Categories per slug, loaded in batches for the cards on the page.
@@ -81,20 +82,22 @@
     }
 
     // Category chips below the card title, styled like Mealie's own tag chips when the page has one.
+    // The row is always there (also empty or still loading) and one line high, so all cards keep the same height.
     function renderChips(el, slug, show) {
         let row = el.querySelector(":scope [data-mbe-cats]");
-        const cats = show ? categoriesBySlug.get(slug) : null;
-        const key = cats ? cats.map(c => c.id).join(",") : null;
-        if (!cats?.length) {
+        if (!show) {
             row?.remove();
             return;
         }
+        const cats = categoriesBySlug.get(slug) || [];
+        const key = cats.map(c => c.id).join(",") || "-";
         if (row?.dataset.mbeCats === key) return;
         const title = el.querySelector(".v-card-title, .v-list-item-title");
         if (!title) return;
         row?.remove();
         row = document.createElement("div");
         row.dataset.mbeCats = key;
+        row.title = cats.map(c => c.name).join(", ");
         const template = document.querySelector(".recipe-card-tags .v-chip");
         for (const cat of cats) {
             let chip;
@@ -104,11 +107,10 @@
                 chip.classList.remove("mr-1", "mt-1");
                 const content = chip.querySelector(".v-chip__content") || chip;
                 content.textContent = cat.name;
-                // Outlined in the tag colour, so categories and tags stay apart. "important" beats Vuetify's bg-* classes.
-                const color = getComputedStyle(template).backgroundColor;
-                chip.style.setProperty("background", "transparent", "important");
-                chip.style.setProperty("color", color, "important");
-                chip.style.setProperty("box-shadow", "inset 0 0 0 1px currentColor", "important");
+                // Mealie's primary colour instead of the tags' accent colour, from the theme, so it fits light and
+                // dark mode. "important" beats Vuetify's bg-* classes.
+                chip.style.setProperty("background", "rgb(var(--v-theme-primary, 229, 131, 37))", "important");
+                chip.style.setProperty("color", "rgb(var(--v-theme-on-primary, 255, 255, 255))", "important");
             } else {
                 chip = Object.assign(document.createElement("span"), { className: "mbe-chip", textContent: cat.name });
             }
