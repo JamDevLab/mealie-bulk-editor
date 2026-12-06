@@ -14,20 +14,20 @@
 
 </div>
 
-Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deines selbst gehosteten [Mealie](https://mealie.io)-Servers eine Mehrfachauswahl gibt. Wähle ein paar oder ein paar hundert Rezepte aus und füge eine Kategorie oder einen Tag hinzu, entferne sie oder lösche die Rezepte, ohne jedes einzeln zu öffnen. Außerdem bekommt das ⋮-Menü jeder Rezeptkachel *Bearbeiten* und *Löschen*, die Mealie in der Übersicht ausblendet.
+Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deines selbst gehosteten [Mealie](https://mealie.io)-Servers eine Mehrfachauswahl gibt. Wähle ein paar oder ein paar hundert Rezepte aus und füge Kategorien und Tags hinzu, entferne sie oder lösche die Rezepte, ohne jedes einzeln zu öffnen. Außerdem bekommt das ⋮-Menü jeder Rezeptkachel *Bearbeiten* und *Löschen*, die Mealie in der Übersicht ausblendet.
 
 ![Mealies Rezeptübersicht mit drei ausgewählten Rezepten und der Aktionsleiste](docs/screenshots/de/overview.png)
 
 ## Funktionen
 
-- **Auswahlmodus**: auf *Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezepte und bleibt deshalb beim Scrollen und sogar nach dem Neuladen der Seite erhalten. Zusammen mit Mealies eigenen Filtern sind so zum Beispiel alle Rezepte ohne Kategorie in wenigen Klicks verschlagwortet.
-- **Tags und Kategorien**: mehrere auf einmal anhaken und für alle gewählten Rezepte hinzufügen oder entfernen; Rezepte, die schon passen, werden übersprungen, Fehler werden mit Namen aufgelistet.
-- **Kategorien auf den Kacheln**: beim Auswählen zeigt jede Kachel ihre Kategorien (in Mealies Hauptfarbe neben den Tag-Chips, in einer Zeile, damit alle Kacheln gleich hoch bleiben); auf Wunsch immer.
-- **Löschen**: alle gewählten Rezepte nach einer Rückfrage, die sie beim Namen nennt.
-- **⋮-Menü**: *Bearbeiten* und *Löschen* auf jeder Rezeptkachel.
-- **Selbsttest**: das Popup prüft Verbindung, Token, Mealie-Version und ob die Rezeptkacheln erkannt werden.
-- **Gegen Mealie getestet**: die CI testet die Erweiterung gegen ein echtes Mealie in Docker, die festgelegte Version und jede Woche die neueste.
-- **Deutsch und Englisch**, je nach Browsersprache.
+- Unten rechts in der Übersicht auf *☑ Auswählen* klicken, dann Kacheln anklicken, oder *Alle geladenen* für alle Kacheln der Seite. Die Auswahl ist eine Liste der Rezept-Slugs. Sie bleibt deshalb erhalten, wenn Mealie die Seite beim Scrollen neu zeichnet, und übersteht sogar ein Neuladen. Zusammen mit Mealies eigenen Filtern bekommen so zum Beispiel alle Rezepte ohne Kategorie mit wenigen Klicks eine.
+- Mehrere Kategorien und Tags auf einmal anhaken und bei allen gewählten Rezepten hinzufügen oder entfernen. Rezepte, die schon passen, werden übersprungen, Fehler stehen mit dem Rezeptnamen da.
+- Beim Auswählen zeigt jede Kachel unter dem Titel ihre Kategorien, ausgefüllt in Mealies Hauptfarbe, damit sie sich von den Tag-Chips abheben. Die Chips stehen in einer einzigen Zeile, alle Kacheln bleiben also gleich hoch. In den Einstellungen lassen sich die Kategorien dauerhaft einblenden.
+- *Löschen* entfernt alle gewählten Rezepte nach einer Rückfrage, die ihre Namen auflistet.
+- Das ⋮-Menü jeder Rezeptkachel bekommt *Bearbeiten* und *Löschen*, im Stil von Mealies eigenem Menü.
+- Das Popup macht einen Selbsttest: Verbindung, Token, Mealie-Version und wie viele Rezeptkacheln es auf der Seite erkennt.
+- Die CI testet die Erweiterung gegen ein echtes Mealie in Docker, die festgelegte Version und jede Woche die neueste.
+- Die Texte sind deutsch oder englisch, je nach Browsersprache.
 
 ![Das ⋮-Menü einer Rezeptkachel mit Bearbeiten und Löschen](docs/screenshots/de/menu.png)
 
@@ -35,36 +35,61 @@ Eine Browser-Erweiterung für Chrome und Firefox, die der Rezeptübersicht deine
 
 - Keine Werbung, kein Tracking, keine Statistik. Die Erweiterung spricht nur mit dem Mealie-Server, den du einträgst.
 - Sie läuft nur auf der Adresse deines Mealie-Servers und prüft diese Adresse vor jeder Anfrage, der Token geht also nirgendwo anders hin.
-- Der API-Token liegt im lokalen Speicher der Erweiterung und wird nicht synchronisiert.
+- Der API-Token bleibt im lokalen Speicher der Erweiterung und wird nicht synchronisiert.
 
 ## Schnellstart
 
-1. `mealie-bulk-editor-X.Y.Z.xpi` (Firefox) oder `.zip` (Chrome) vom [neuesten Release](https://github.com/JamDevLab/mealie-bulk-editor/releases/latest) herunterladen.
-2. Installieren (siehe unten), Einstellungen der Erweiterung öffnen, Mealie-Adresse und API-Token (Mealie → Profil → API-Tokens) eintragen und den Zugriff auf den Server erlauben.
+1. Erweiterung in Firefox oder Chrome installieren (siehe [Installation](#installation)).
+2. In Mealie einen API-Token anlegen und ihn mit der Mealie-Adresse in den Einstellungen der Erweiterung eintragen (siehe [Einrichtung](#einrichtung)).
 3. Mealie-Rezeptübersicht neu laden, unten rechts auf *☑ Auswählen* klicken, Rezepte wählen und eine Aktion ausführen.
 
 ## Installation
 
-**Firefox** (ab Version 140): die `.xpi`-Datei in Firefox öffnen (ins Fenster ziehen oder *Add-ons → ⚙ → Add-on aus Datei installieren*). Die Datei ist von Mozilla signiert und bleibt deshalb dauerhaft installiert.
+Lade die neueste Version von der [Release-Seite](https://github.com/JamDevLab/mealie-bulk-editor/releases/latest): `mealie-bulk-editor-X.Y.Z.xpi` für Firefox, `mealie-bulk-editor-X.Y.Z.zip` für Chrome, Edge und Brave. Zum Prüfen des Downloads legst du `SHA256SUMS.txt` aus demselben Release daneben und führst `sha256sum -c SHA256SUMS.txt` aus.
 
-**Chrome / Edge / Brave**: die `.zip` entpacken, `chrome://extensions` öffnen, *Entwicklermodus* einschalten, *Entpackte Erweiterung laden* klicken und den entpackten Ordner wählen.
+### Firefox (ab Version 140)
 
-Download prüfen: `sha256sum -c SHA256SUMS.txt` (die Datei hängt an jedem Release).
+1. In Firefox `about:addons` öffnen.
+2. Auf das Zahnrad klicken, *Add-on aus Datei installieren…* wählen und die `.xpi`-Datei auswählen. Die Datei ins Firefox-Fenster zu ziehen geht auch.
+3. Mit *Hinzufügen* bestätigen.
+4. Optional: in der Symbolleiste auf das Puzzle-Symbol klicken, dann auf das Zahnrad neben *Mealie Bulk Editor* und *An Symbolleiste anheften* wählen.
 
-## Konfiguration
+Mozilla hat die Datei signiert, deshalb bleibt die Erweiterung auch nach einem Neustart installiert. Für ein Update installierst du die neue `.xpi` genauso.
+
+### Chrome, Edge und Brave
+
+Chrome installiert Erweiterungen ohne Nachfrage nur aus dem eigenen Store, deshalb wird diese als „entpackte“ Erweiterung geladen:
+
+1. Die `.zip` in einen Ordner entpacken, den du behältst, zum Beispiel `Dokumente/mealie-bulk-editor`. Der Browser lädt die Erweiterung aus diesem Ordner; löschst du ihn, ist sie weg.
+2. `chrome://extensions` öffnen (Edge: `edge://extensions`, Brave: `brave://extensions`).
+3. Oben rechts den *Entwicklermodus* einschalten.
+4. Auf *Entpackte Erweiterung laden* klicken und den entpackten Ordner wählen (den mit der `manifest.json` darin).
+5. Optional: in der Symbolleiste auf das Puzzle-Symbol klicken und die Erweiterung anheften.
+
+Für ein Update ersetzt du den Inhalt des Ordners durch die neue `.zip`, klickst in `chrome://extensions` auf der Karte der Erweiterung auf den Pfeil zum Neuladen und öffnest einmal das Popup der Erweiterung. Es richtet die Erweiterung bei Bedarf wieder auf deiner Mealie-Seite ein. Deine Einstellungen bleiben erhalten.
+
+## Einrichtung
+
+1. In Mealie dein Profil öffnen (Klick auf deinen Avatar), zu *API-Tokens* gehen, einen Namen wie `Bulk Editor` eingeben und auf *Generieren* klicken. Den Token gleich kopieren, Mealie zeigt ihn nur einmal. Mit einem eigenen Token für diese Erweiterung kannst du ihn sperren, ohne etwas anderes zu beeinflussen.
+2. Auf das Symbol der Erweiterung klicken, dann auf *Einstellungen* (oder in Firefox: `about:addons` → die Erweiterung → *Einstellungen*).
+3. Die Mealie-Adresse genau so eintragen, wie sie in der Adressleiste des Browsers steht, zum Beispiel `http://mealie.local:9000`, und den Token einfügen.
+4. Auf *Speichern* klicken. Der Browser fragt, ob die Erweiterung auf diese Adresse zugreifen darf. Erlaube es, sonst kann die Erweiterung auf deinen Mealie-Seiten nicht laufen.
+5. Die Mealie-Seite neu laden. Unten rechts in der Rezeptübersicht erscheint der Button *☑ Auswählen*.
 
 | Einstellung | Bedeutung |
 |---|---|
-| Mealie-Adresse | z. B. `http://mealie.local:9000`; der Browser fragt einmal nach Zugriff auf diesen Server |
-| API-Token | Mealie → Profil → API-Tokens; am besten ein eigener Token nur für diese Erweiterung |
+| Mealie-Adresse | z. B. `http://mealie.local:9000` |
+| API-Token | aus Mealie → Profil → API-Tokens |
 | Kategorien immer anzeigen | zeigt die Kategorie-Chips auf den Kacheln auch außerhalb des Auswahlmodus |
+
+Probier die Erweiterung vor der ersten Sammeländerung an zwei oder drei Testrezepten aus und mach ein Mealie-Backup (Mealie → Admin-Einstellungen → Backups). Gelöschte Rezepte lassen sich über die Erweiterung nicht wiederherstellen.
 
 ![Popup mit dem Selbsttest](docs/screenshots/de/popup.png)
 
 ## Grenzen
 
 - *Alle geladenen* wählt die Kacheln, die Mealie bisher geladen hat; für mehr erst nach unten scrollen.
-- Geänderte Tags zeigen die Kacheln nach dem Neuladen der Seite (Kategorien sofort).
+- Geänderte Tags zeigen die Kacheln nach dem Neuladen der Seite. Kategorien ändern sich sofort.
 - Die Erweiterung hängt an Mealies Rezept-Links (`/g/<gruppe>/r/<rezept>`) und am Aufbau des Menüs. Ein Mealie-Update kann beides ändern; Selbsttest und der wöchentliche CI-Lauf sollen das früh bemerken.
 
 ## Entwicklung

@@ -14,20 +14,20 @@
 
 </div>
 
-A browser extension for Chrome and Firefox that adds multi-select to the recipe overview of your self-hosted [Mealie](https://mealie.io) server. Select a few or a few hundred recipes and add or remove a category or tag, or delete them, without opening each recipe. Each recipe card's ⋮ menu also gets *Edit* and *Delete*, which Mealie hides in the overview.
+A browser extension for Chrome and Firefox that adds multi-select to the recipe overview of your self-hosted [Mealie](https://mealie.io) server. Select a few or a few hundred recipes and add or remove categories and tags, or delete them, without opening each recipe. Each recipe card's ⋮ menu also gets *Edit* and *Delete*, which Mealie hides in the overview.
 
 ![Mealie's recipe overview with three selected recipes and the action bar](docs/screenshots/en/overview.png)
 
 ## Features
 
-- **Selection mode**: click *Select*, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipes, so it stays while you scroll and even after reloading the page. Combined with Mealie's own filters, this tags all recipes without a category in a few clicks.
-- **Tags and categories**: tick several at once and add or remove them for all selected recipes; recipes that already match are skipped, failures are listed by name.
-- **Categories on the cards**: while selecting, each card shows its categories (in Mealie's primary colour, next to its tag chips, in one line so all cards keep the same height); optionally always.
-- **Delete**: for all selected recipes after a confirmation that names them.
-- **⋮ menu**: *Edit* and *Delete* on every recipe card.
-- **Self-test**: the popup checks the connection, the token, the Mealie version and whether the recipe cards are recognised.
-- **Tested against Mealie**: the CI runs the extension against a real Mealie in Docker, the pinned version and every week the newest one.
-- **English and German**, following the browser language.
+- Click *☑ Select* at the bottom right of the overview, then click cards to select them, or *All loaded* for every card on the page. The selection is a list of recipe slugs, so it stays while Mealie redraws the page during scrolling and even survives a reload. Together with Mealie's own filters you can, for example, give all recipes without a category one in a few clicks.
+- Tick several categories and tags at once and add them to, or remove them from, all selected recipes. Recipes that already match are skipped, and failures are listed by recipe name.
+- While you select, every card shows its categories under the title, filled in Mealie's primary colour so they differ from the tag chips. The row is one line high, so all cards keep the same height. In the settings you can show the categories all the time.
+- *Delete* removes all selected recipes after a confirmation that lists their names.
+- The ⋮ menu of every recipe card gets *Edit* and *Delete*, in Mealie's own menu style.
+- The popup runs a self-test: connection, token, Mealie version and how many recipe cards it recognises on the page.
+- The CI tests the extension against a real Mealie in Docker, both the pinned version and, every week, the newest one.
+- The texts are in English or German, depending on the browser language.
 
 ![The ⋮ menu of a recipe card with Edit and Delete](docs/screenshots/en/menu.png)
 
@@ -35,37 +35,62 @@ A browser extension for Chrome and Firefox that adds multi-select to the recipe 
 
 - No ads, no tracking, no analytics. The extension talks only to the Mealie server you configure.
 - It runs only on your Mealie server's address and checks that address before every request, so the token never goes anywhere else.
-- The API token is stored in the browser's local extension storage and is not synced.
+- The API token stays in the browser's local extension storage and is not synced.
 
 ## Quick start
 
-1. Download `mealie-bulk-editor-X.Y.Z.xpi` (Firefox) or `.zip` (Chrome) from the [latest release](https://github.com/JamDevLab/mealie-bulk-editor/releases/latest).
-2. Install it (see below), open the extension's settings, enter your Mealie address and an API token (Mealie → Profile → API Tokens) and allow access to the server.
-3. Reload your Mealie recipe overview, click *☑ Select* at the bottom right, select recipes and pick an action.
+1. Install the extension in Firefox or Chrome (see [Installation](#installation)).
+2. Create an API token in Mealie and enter it with your Mealie address in the extension's settings (see [Setup](#setup)).
+3. Reload your Mealie recipe overview, click *☑ Select* at the bottom right, select recipes and choose an action.
 
 ## Installation
 
-**Firefox** (140 or newer): open the `.xpi` file in Firefox (drag it into the window or *Add-ons → ⚙ → Install Add-on From File*). The file is signed by Mozilla, so the extension stays installed.
+Download the newest version from the [releases page](https://github.com/JamDevLab/mealie-bulk-editor/releases/latest): `mealie-bulk-editor-X.Y.Z.xpi` for Firefox, `mealie-bulk-editor-X.Y.Z.zip` for Chrome, Edge and Brave. To check the download, put `SHA256SUMS.txt` from the same release next to it and run `sha256sum -c SHA256SUMS.txt`.
 
-**Chrome / Edge / Brave**: unzip the `.zip`, open `chrome://extensions`, enable *Developer mode*, click *Load unpacked* and choose the unzipped folder.
+### Firefox (version 140 or newer)
 
-Check the download: `sha256sum -c SHA256SUMS.txt` (the file is attached to every release).
+1. Open `about:addons` in Firefox.
+2. Click the gear icon and choose *Install Add-on From File…*, then select the `.xpi` file. Dragging the file into a Firefox window works too.
+3. Confirm with *Add*.
+4. Optional: click the puzzle icon in the toolbar, then the gear next to *Mealie Bulk Editor*, and choose *Pin to Toolbar*.
 
-## Configuration
+Mozilla signed the file, so the extension stays installed after a restart. For an update, install the new `.xpi` the same way.
+
+### Chrome, Edge and Brave
+
+Chrome only installs extensions from its store without asking, so this one is loaded as an "unpacked" extension:
+
+1. Unzip the `.zip` into a folder you keep, for example `Documents/mealie-bulk-editor`. The browser loads the extension from this folder; if you delete it, the extension is gone.
+2. Open `chrome://extensions` (Edge: `edge://extensions`, Brave: `brave://extensions`).
+3. Switch on *Developer mode* at the top right.
+4. Click *Load unpacked* and choose the unzipped folder (the one with `manifest.json` in it).
+5. Optional: click the puzzle icon in the toolbar and pin the extension.
+
+For an update, replace the folder's contents with the new `.zip`, click the reload arrow on the extension's card in `chrome://extensions` and open the extension's popup once; it sets the extension up on your Mealie page again if needed. Your settings stay.
+
+## Setup
+
+1. In Mealie, open your profile (click your avatar), go to *API Tokens*, enter a name such as `Bulk Editor` and click *Generate*. Copy the token right away; Mealie shows it only once. A separate token for this extension lets you revoke it without affecting anything else.
+2. Click the extension icon, then *Settings* (or in Firefox: `about:addons` → the extension → *Settings*).
+3. Enter your Mealie address exactly as it appears in the browser's address bar, for example `http://mealie.local:9000`, and paste the token.
+4. Click *Save*. The browser asks whether the extension may access this address; allow it, or the extension cannot run on your Mealie pages.
+5. Reload the Mealie page. The *☑ Select* button appears at the bottom right of the recipe overview.
 
 | Setting | Meaning |
 |---|---|
-| Mealie address | e.g. `http://mealie.local:9000`; the browser asks once for access to this server |
-| API token | Mealie → Profile → API Tokens; best use a separate token for this extension |
+| Mealie address | e.g. `http://mealie.local:9000` |
+| API token | from Mealie → profile → API Tokens |
 | Always show categories | show the category chips on the cards also outside the selection mode |
+
+Before the first bulk change, try it on two or three test recipes and make a Mealie backup (Mealie → Admin Settings → Backups). Deleted recipes cannot be restored from the extension.
 
 ![Popup with the self-test](docs/screenshots/en/popup.png)
 
 ## Limits
 
-- *All loaded* selects the cards Mealie has loaded so far; scroll down to load more first.
-- Changed tags show on the cards after reloading the page (categories update at once).
-- The extension depends on Mealie's recipe links (`/g/<group>/r/<recipe>`) and its menu structure. A Mealie update can change them; the self-test and the weekly CI run are there to notice that early.
+- *All loaded* selects the cards Mealie has loaded so far; scroll down first to load more.
+- Changed tags show on the cards after reloading the page. Categories update at once.
+- The extension depends on Mealie's recipe links (`/g/<group>/r/<recipe>`) and its menu structure. A Mealie update can change them; the self-test and the weekly CI run are meant to notice that early.
 
 ## Development
 
