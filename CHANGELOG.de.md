@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### Hinzugefügt
 
 - *☑ Auswählen* auch im Popup der Symbolleiste; startet den Auswahlmodus in der offenen Mealie-Übersicht.
@@ -30,6 +32,7 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 - Selbsttest im Popup: Verbindung, Token, Mealie-Version und erkannte Rezeptkacheln.
 - Englische und deutsche Oberfläche, Chrome und Firefox.
 
-[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/JamDevLab/mealie-bulk-editor/releases/tag/v1.0.0
