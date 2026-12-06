@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - About line in the settings: version, licence, copyright and a link to the source code.
 
+### Changed
+
+- The panel, the Select button and the check mark on selected cards use Material Design icons, the icon set Mealie itself uses, instead of emoji.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

@@ -175,7 +175,7 @@ try {
             await chrome.eval(`${bar}.querySelector('#picker input[value="${value}"]').click()`);
         }
         await chrome.eval(`${bar}.getElementById("add").click()`);
-        await waitFor(`/✅/.test(${bar}.getElementById("status").textContent)`, "add finished");
+        await waitFor(`!!${bar}.querySelector("#status .mdi-ok")`, "add finished");
         const patches = await chrome.eval(`window.__patches`);
         assert.equal(patches.length, 3, "one PATCH per selected recipe");
         // Drag the panel by its header; the position is remembered.

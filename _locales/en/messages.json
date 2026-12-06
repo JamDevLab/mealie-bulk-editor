@@ -39,7 +39,7 @@
     "message": "🔄 Reload the Mealie page once so the editor starts."
   },
   "selectButton": {
-    "message": "☑ Select"
+    "message": "Select"
   },
   "selectedCount": {
     "message": "$1 of $2 loaded recipes selected"
@@ -60,22 +60,22 @@
     "message": "Tags"
   },
   "addButton": {
-    "message": "+ Add"
+    "message": "Add"
   },
   "removeButton": {
-    "message": "− Remove"
+    "message": "Remove"
   },
   "deleteButton": {
-    "message": "🗑 Delete $1 recipe(s)"
+    "message": "Delete $1 recipe(s)"
   },
   "working": {
     "message": "Working … $1 of $2"
   },
   "changeSummary": {
-    "message": "✅ $1 changed, $2 already right, $3 failed."
+    "message": "$1 changed, $2 already right, $3 failed."
   },
   "deleteSummary": {
-    "message": "✅ $1 deleted, $3 failed."
+    "message": "$1 deleted, $3 failed."
   },
   "failedList": {
     "message": "Failed: $1"
@@ -87,7 +87,7 @@
     "message": "Delete $1 recipe(s) permanently? This cannot be undone.\n\n$2"
   },
   "organizersFailed": {
-    "message": "❌ Could not load categories and tags ($1)."
+    "message": "Could not load categories and tags ($1)."
   },
   "menuEdit": {
     "message": "Edit"
@@ -129,7 +129,7 @@
     "message": "Always show categories on the recipe cards (otherwise only while selecting)"
   },
   "copyButton": {
-    "message": "⇩ take over from selected recipes"
+    "message": "Take over from selected recipes"
   },
   "copyHelp": {
     "message": "Tick the categories and tags of the selected recipes, to add them to other recipes next."

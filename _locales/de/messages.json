@@ -39,7 +39,7 @@
     "message": "🔄 Lade die Mealie-Seite einmal neu, damit der Editor startet."
   },
   "selectButton": {
-    "message": "☑ Auswählen"
+    "message": "Auswählen"
   },
   "selectedCount": {
     "message": "$1 von $2 geladenen Rezepten gewählt"
@@ -60,22 +60,22 @@
     "message": "Tags"
   },
   "addButton": {
-    "message": "+ Hinzufügen"
+    "message": "Hinzufügen"
   },
   "removeButton": {
-    "message": "− Entfernen"
+    "message": "Entfernen"
   },
   "deleteButton": {
-    "message": "🗑 $1 Rezept(e) löschen"
+    "message": "$1 Rezept(e) löschen"
   },
   "working": {
     "message": "Arbeite … $1 von $2"
   },
   "changeSummary": {
-    "message": "✅ $1 geändert, $2 schon richtig, $3 fehlgeschlagen."
+    "message": "$1 geändert, $2 schon richtig, $3 fehlgeschlagen."
   },
   "deleteSummary": {
-    "message": "✅ $1 gelöscht, $3 fehlgeschlagen."
+    "message": "$1 gelöscht, $3 fehlgeschlagen."
   },
   "failedList": {
     "message": "Fehlgeschlagen: $1"
@@ -87,7 +87,7 @@
     "message": "$1 Rezept(e) endgültig löschen? Das lässt sich nicht rückgängig machen.\n\n$2"
   },
   "organizersFailed": {
-    "message": "❌ Kategorien und Tags konnten nicht geladen werden ($1)."
+    "message": "Kategorien und Tags konnten nicht geladen werden ($1)."
   },
   "menuEdit": {
     "message": "Bearbeiten"
@@ -129,7 +129,7 @@
     "message": "Kategorien immer auf den Rezeptkacheln anzeigen (sonst nur beim Auswählen)"
   },
   "copyButton": {
-    "message": "⇩ aus gewählten Rezepten übernehmen"
+    "message": "Aus gewählten Rezepten übernehmen"
   },
   "copyHelp": {
     "message": "Kategorien und Tags der gewählten Rezepte anhaken, um sie danach anderen Rezepten zu geben."

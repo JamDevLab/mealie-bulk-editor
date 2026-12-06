@@ -10,6 +10,10 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 - Info-Zeile in den Einstellungen: Version, Lizenz, Copyright und Link zum Quellcode.
 
+### Geändert
+
+- Panel, Auswählen-Knopf und Haken auf gewählten Kacheln nutzen Material-Design-Symbole, wie Mealie selbst, statt Emoji.
+
 ## [1.1.0] - 2026-12-06
 
 ### Hinzugefügt

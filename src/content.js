@@ -52,8 +52,8 @@
         html[data-mbe-selecting] a[data-mbe-slug] { position: relative; outline: 2px dashed #e58325; outline-offset: -2px; }
         html[data-mbe-selecting] a[data-mbe-selected] { outline: 4px solid #e58325; outline-offset: -4px; }
         html[data-mbe-selecting] a[data-mbe-selected]::after {
-            content: "✓"; position: absolute; z-index: 5; top: 6px; left: 6px; width: 26px; height: 26px;
-            border-radius: 50%; background: #e58325; color: #fff; font: bold 16px/26px sans-serif; text-align: center;
+            content: ""; position: absolute; z-index: 5; top: 6px; left: 6px; width: 26px; height: 26px;
+            border-radius: 50%; background: #e58325 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z'/%3E%3C/svg%3E") center / 18px no-repeat; /* mdiCheck */
         }
         [data-mbe-cats] { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 4px; align-items: center; height: 28px; padding: 0 16px; box-sizing: content-box; }
         [data-mbe-cats] > * { flex: none; }
@@ -135,6 +135,32 @@
         renderBar();
     }
 
+    // Material Design Icons (Apache-2.0), the icon set Mealie itself uses; 24x24 paths.
+    const MDI = {
+        select: "M19,19H5V5H15V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V11H19M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z",
+        copy: "M2 12H4V17H20V12H22V17C22 18.11 21.11 19 20 19H4C2.9 19 2 18.11 2 17V12M12 15L17.55 9.54L16.13 8.13L13 11.25V2H11V11.25L7.88 8.13L6.46 9.55L12 15Z",
+        add: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
+        remove: "M19,13H5V11H19V13Z",
+        delete: "M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z",
+        close: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+        collapse: "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",
+        expand: "M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z",
+        drag: "M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z",
+        ok: "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z",
+        error: "M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+        info: "M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+    };
+    function svgIcon(name) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.classList.add("mdi", `mdi-${name}`);
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", MDI[name]);
+        svg.append(path);
+        return svg;
+    }
+
     // --- Panel in a shadow root, so Mealie's styles and ours do not mix. Built top to bottom so it also
     // works narrow: header (drag, collapse, close), recipe selection, categories and tags, actions, status.
     const host = document.createElement("div");
@@ -184,15 +210,22 @@
             #delete { width: 100%; margin-top: 6px; }
             #status { padding: 8px 10px; white-space: pre-line; }
             #status:empty { display: none; }
+            .mdi { width: 18px; height: 18px; fill: currentColor; flex: none; vertical-align: -4px; }
+            button:not(.link) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+            button.icon .mdi, #grip .mdi { width: 20px; height: 20px; }
+            #status .mdi, button.link .mdi { margin-right: 4px; }
+            #status .mdi-ok { color: #43a047; }
+            #status .mdi-error { color: #e53935; }
+            #status .mdi-info { color: var(--muted); }
             [hidden] { display: none !important; }
         </style>
         <button id="open"></button>
         <div id="panel" role="region" hidden>
             <div class="head">
-                <span id="grip" aria-hidden="true">⠿</span>
+                <span id="grip" aria-hidden="true"></span>
                 <strong id="title"></strong>
-                <button id="collapse" class="icon" aria-expanded="true">–</button>
-                <button id="close" class="icon">✕</button>
+                <button id="collapse" class="icon" aria-expanded="true"></button>
+                <button id="close" class="icon"></button>
             </div>
             <section>
                 <p id="count"></p>
@@ -220,7 +253,10 @@
             <div id="status" role="status"></div>
         </div>`;
     const $ = id => shadow.getElementById(id);
-    $("open").textContent = msg("selectButton");
+    const label = (id, icon, text) => $(id).replaceChildren(svgIcon(icon), text);
+    label("open", "select", msg("selectButton"));
+    $("grip").append(svgIcon("drag"));
+    $("close").append(svgIcon("close"));
     $("all").textContent = msg("selectAll");
     $("none").textContent = msg("selectNone");
     for (const [id, key] of [["close", "close"], ["collapse", "collapse"]]) {
@@ -230,10 +266,10 @@
     $("filter").placeholder = msg("filterPlaceholder");
     $("filter").setAttribute("aria-label", msg("filterPlaceholder"));
     $("clear-picks").textContent = msg("clearPicks");
-    $("copy").textContent = msg("copyButton");
+    label("copy", "copy", msg("copyButton"));
     $("copy").title = msg("copyHelp");
-    $("add").textContent = msg("addButton");
-    $("remove").textContent = msg("removeButton");
+    label("add", "add", msg("addButton"));
+    label("remove", "remove", msg("removeButton"));
     $("panel").setAttribute("aria-label", msg("extName"));
     document.body.append(host);
 
@@ -262,7 +298,7 @@
     }
     function setCollapsed(on) {
         panel.classList.toggle("collapsed", on);
-        $("collapse").textContent = on ? "+" : "–";
+        $("collapse").replaceChildren(svgIcon(on ? "expand" : "collapse"));
         $("collapse").setAttribute("aria-expanded", String(!on));
         const key = on ? "expand" : "collapse";
         $("collapse").title = msg(key);
@@ -341,18 +377,20 @@
         const count = chosen().length;
         $("picked-count").textContent = msg("pickedCount", [String(count)]);
         $("clear-picks").hidden = count === 0;
-        $("delete").textContent = msg("deleteButton", [String(selected.size)]);
+        label("delete", "delete", msg("deleteButton", [String(selected.size)]));
         for (const id of ["copy", "add", "remove", "delete"]) $(id).disabled = busy || selected.size === 0;
         $("add").disabled ||= !count;
         $("remove").disabled ||= !count;
     }
 
-    // withReload adds a reload button; brief hints disappear after a few seconds so they do not cover the page.
+    // kind ("ok", "error", "info") puts an icon in front; reload adds a reload button; brief hints disappear
+    // after a few seconds so they do not cover the page.
     let statusTimer = null;
-    function setStatus(text, withReload = false, brief = false) {
+    function setStatus(text, { kind, reload: withReload = false, brief = false } = {}) {
         clearTimeout(statusTimer);
         if (brief) statusTimer = setTimeout(() => setStatus(""), 6000);
         $("status").textContent = text;
+        if (kind && text) $("status").prepend(svgIcon(kind));
         if (withReload) {
             const reload = document.createElement("button");
             reload.className = "link";
@@ -368,7 +406,7 @@
                 organizers[kind] = (await call(`organizers/${kind}?perPage=-1&orderBy=name&orderDirection=asc`)).items || [];
             }
         } catch (e) {
-            setStatus(msg("organizersFailed", [e.message]));
+            setStatus(msg("organizersFailed", [e.message]), { kind: "error" });
         }
         $("picker").replaceChildren(...["categories", "tags"].map(kind => {
             const column = document.createElement("div");
@@ -414,9 +452,9 @@
         try {
             const values = B.organizerValues(await summaries([...selected]));
             setPicks(values);
-            setStatus(msg("copied", [String(values.length)]), false, true);
+            setStatus(msg("copied", [String(values.length)]), { kind: "info", brief: true });
         } catch (e) {
-            setStatus(`❌ ${e.message}`);
+            setStatus(e.message, { kind: "error" });
         }
     });
 
@@ -472,10 +510,10 @@
             const failed = [...results.filter(r => !r.ok).map(r => `${r.item.name} (${r.error.message})`), ...missing];
             let text = msg(summaryKey, [String(changed), String(unchanged), String(failed.length)]);
             if (failed.length) text += "\n" + msg("failedList", [failed.join(", ")]);
-            setStatus(text, true);
+            setStatus(text, { kind: failed.length ? "error" : "ok", reload: true });
             return results;
         } catch (e) {
-            setStatus(`❌ ${e.message}`);
+            setStatus(e.message, { kind: "error" });
             return [];
         } finally {
             busy = false;
@@ -502,7 +540,7 @@
         try {
             recipes = await summaries([...selected]);
         } catch (e) {
-            setStatus(`❌ ${e.message}`);
+            setStatus(e.message, { kind: "error" });
             return;
         }
         const names = recipes.map(r => r.name);
@@ -540,7 +578,7 @@
     // Same Material Design icons Mealie uses for these actions (mdiSquareEditOutline, mdiDelete).
     const ICONS = {
         edit: "M5,3C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19H5V5H12V3H5M17.78,4C17.61,4 17.43,4.07 17.3,4.2L16.08,5.41L18.58,7.91L19.8,6.7C20.06,6.44 20.06,6 19.8,5.75L18.25,4.2C18.12,4.07 17.95,4 17.78,4M15.37,6.12L8,13.5V16H10.5L17.87,8.62L15.37,6.12Z",
-        delete: "M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z",
+        delete: MDI.delete,
     };
     function extendMenu() {
         if (!menuFor || Date.now() - menuFor.at > 2000) return;
@@ -571,7 +609,7 @@
                     await call(`recipes/${encodeURIComponent(target.slug)}`, { method: "DELETE" });
                     location.reload();
                 } catch (e) {
-                    alert(`❌ ${e.message}`);
+                    alert(e.message);
                 }
             }),
         );
