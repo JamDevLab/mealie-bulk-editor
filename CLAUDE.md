@@ -38,4 +38,4 @@ No build step: the folder itself is the extension. Docker is not available local
 
 ## Exceptions to the playbook
 
-- Same as the importer: no extension profile yet, UI language follows the browser, release assets ZIP + signed XPI with the version in the name, project scripts in `tools/` next to the template `make-social.mjs`.
+- Same as the importer: no extension profile yet, UI language follows the browser, release assets ZIP + signed XPI with the version in the name (the XPI is attached later by `firefox-xpi.yml`), project scripts in `tools/` next to the template `make-social.mjs`.

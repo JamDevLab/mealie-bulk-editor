@@ -55,7 +55,7 @@ Download the newest version from the [releases page](https://github.com/JamDevLa
 3. Confirm with *Add*.
 4. Optional: click the puzzle icon in the toolbar, then the gear next to *Mealie Bulk Editor*, and choose *Pin to Toolbar*.
 
-Mozilla signed the file, so the extension stays installed after a restart. For an update, install the new `.xpi` the same way.
+Mozilla signed the file, so the extension stays installed after a restart. For an update, install the new `.xpi` the same way. A new release sometimes shows the `.xpi` a few hours later than the ZIP, because it waits for Mozilla's signature.
 
 ### Chrome, Edge and Brave
 

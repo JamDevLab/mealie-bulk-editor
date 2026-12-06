@@ -1,0 +1,88 @@
+# Adds the Firefox file (signed by Mozilla, unlisted) to an existing release.
+# release.yml calls it after every release: it submits the version to Mozilla and waits almost six hours.
+# If Mozilla needs longer, run it again later by hand (Actions > Firefox XPI > Run workflow, with the tag):
+# it then only downloads the approved file, it never submits a version twice.
+# Needs the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (addons.mozilla.org > Developer Hub > Manage API Keys).
+name: Firefox XPI
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v1.0.1
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  xpi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency: firefox-xpi-${{ inputs.tag }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      # The workflow's own commit (tools/amo.mjs); the add-on id in manifest.json never changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22
+      - name: Download the approved file, or submit the version and wait
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::error::Secrets AMO_JWT_ISSUER and AMO_JWT_SECRET are missing (addons.mozilla.org > Developer Hub > Manage API Keys)"
+            exit 1
+          fi
+          version="${TAG#v}"
+          name="${GITHUB_REPOSITORY#*/}-$version"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          status="$(node tools/amo.mjs status "$version")"
+          echo "Mozilla status of $version: $status"
+          if [ "$status" = public ]; then
+            node tools/amo.mjs download "$version" "$name.xpi"
+          elif [ "$status" = missing ]; then
+            # Sign exactly the files of the release ZIP.
+            mkdir -p .tools/ext
+            gh release download "$TAG" --pattern "$name.zip" --dir .tools
+            unzip -q ".tools/$name.zip" -d .tools/ext
+            if WEB_EXT_API_KEY="$AMO_JWT_ISSUER" WEB_EXT_API_SECRET="$AMO_JWT_SECRET" \
+                npx --yes web-ext@10.8.0 sign --source-dir .tools/ext --artifacts-dir .tools/signed \
+                --channel unlisted --approval-timeout 20400000 > .tools/sign.log 2>&1; then
+              cat .tools/sign.log
+              cp .tools/signed/*.xpi "$name.xpi"
+            else
+              cat .tools/sign.log
+              # Still waiting for Mozilla is fine (handled below); any other error is a real failure.
+              grep -q "timeout exceeded" .tools/sign.log || exit 1
+            fi
+          fi
+          if [ ! -f "$name.xpi" ]; then
+            text="Mozilla has not approved $version yet (status: $status). Run this workflow again later: Actions > Firefox XPI > Run workflow, tag $TAG."
+            echo "::warning::$text"
+            echo "$text" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        if: hashFiles(format('{0}.xpi', env.NAME)) != ''
+        with:
+          subject-path: ${{ env.NAME }}.xpi
+      - name: Attach to the release
+        if: hashFiles(format('{0}.xpi', env.NAME)) != ''
+        run: |
+          gh release download "$TAG" --pattern SHA256SUMS.txt --dir .tools --clobber
+          grep -v "  $NAME.xpi\$" .tools/SHA256SUMS.txt > SHA256SUMS.txt || true
+          sha256sum "$NAME.xpi" >> SHA256SUMS.txt
+          gh release upload "$TAG" "$NAME.xpi" SHA256SUMS.txt --clobber
