@@ -93,7 +93,7 @@ const mock = (lang, messages, demo) => `(() => {
     Object.defineProperty(window, "chrome", { configurable: true, value: {
         i18n: { getUILanguage: () => "${lang}", getMessage: (key, subs = []) => (messages[key]?.message ?? "").replace(/\\$(\\d)/g, (_, n) => subs[n - 1] ?? "") },
         storage: { local: { get: async () => ({ mealieUrl: "${base}", mealieToken: "demo-token" }), set: async () => {} } },
-        runtime: { id: "test", onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
+        runtime: { id: "test", onMessage: { addListener: fn => { window.__onMessage = fn; } }, openOptionsPage: () => {} },
         tabs: { query: async () => [{ id: 1, url: "${base}/g/home" }], sendMessage: async () => ({ cards: demo.recipes.length }), create: () => {} },
         scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {}, getRegisteredContentScripts: async () => [{ id: "mealie" }] },
         permissions: { request: async () => true, contains: async () => true },
@@ -205,6 +205,10 @@ try {
         await chrome.eval(`${bar}.getElementById("collapse").click()`);
 
         // ⋮ menu with Edit and Delete.
+        await chrome.eval(`${bar}.getElementById("close").click()`);
+        // The popup's Select button sends "select": the panel opens like with the button in the overview.
+        await chrome.eval(`window.__onMessage("select", {}, () => {})`);
+        assert.ok(await chrome.eval(`!${bar}.getElementById("panel").hidden`), "select from the popup opens the panel");
         await chrome.eval(`${bar}.getElementById("close").click()`);
         await chrome.eval(`document.querySelectorAll(".v-card button")[1].click()`);
         await waitFor(`document.querySelectorAll("[data-mbe-item]").length === 2`, "menu items");

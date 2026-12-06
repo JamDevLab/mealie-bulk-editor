@@ -606,6 +606,10 @@
     // Self-test for the popup: how many recipe cards this page shows.
     chrome.runtime.onMessage.addListener((message, sender, reply) => {
         if (message === "status") reply({ cards: cardCount });
+        if (message === "select") {
+            setSelecting(true);
+            reply({});
+        }
     });
 
     setSelecting(selecting);

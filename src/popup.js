@@ -44,6 +44,13 @@ async function selfTest() {
     try {
         const { cards } = await chrome.tabs.sendMessage(tab.id, "status");
         show(cards ? msg("cardsFound", [String(cards)]) : msg("noCardsFound"));
+        // Same as the Select button in the overview: starts the selection mode there.
+        const select = document.getElementById("select");
+        select.hidden = !cards;
+        select.addEventListener("click", async () => {
+            await chrome.tabs.sendMessage(tab.id, "select");
+            window.close();
+        });
     } catch {
         show(msg("reloadMealie"));
     }

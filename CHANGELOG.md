@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- *☑ Select* in the toolbar popup as well, starts the selection mode on the open Mealie overview.
+
 ## [1.0.1] - 2026-12-06
 
 ### Fixed

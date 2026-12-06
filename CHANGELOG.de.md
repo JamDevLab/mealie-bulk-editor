@@ -6,6 +6,10 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- *☑ Auswählen* auch im Popup der Symbolleiste; startet den Auswahlmodus in der offenen Mealie-Übersicht.
+
 ## [1.0.1] - 2026-12-06
 
 ### Behoben
