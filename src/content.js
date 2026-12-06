@@ -144,7 +144,7 @@
             :host { all: initial; color-scheme: light dark; }
             * { box-sizing: border-box; font: 14px system-ui, sans-serif; }
             #open, #bar { position: fixed; z-index: 2147483000; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
-            #open { right: 16px; top: 56px; }
+            #open { right: 16px; top: 64px; } /* right edge and gap below the header: both GAP (16px) */
             /* Native resize handle at the bottom right; the first row is the drag handle. */
             #bar { left: 50%; bottom: 16px; transform: translateX(-50%); width: min(780px, calc(100vw - 16px));
                    min-width: 320px; min-height: 110px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
@@ -284,11 +284,12 @@
         return { kind, item: organizers[kind].find(o => o.id === id) };
     }).filter(p => p.item);
 
+    const GAP = 16; // same distance to Mealie's header above and to the window edge on the right
     let busy = false;
     function renderBar() {
         $("open").hidden = selecting || cardCount === 0;
         // Top right below Mealie's header (next to "Log out"); the bottom right belongs to Mealie's "back to top" button.
-        $("open").style.top = `${(document.querySelector(".v-app-bar")?.getBoundingClientRect().bottom ?? 48) + 8}px`;
+        $("open").style.top = `${(document.querySelector(".v-app-bar")?.getBoundingClientRect().bottom ?? 48) + GAP}px`;
         $("bar").hidden = !selecting;
         $("count").textContent = msg("selectedCount", [String(selected.size), String(cardCount)]);
         const names = chosen().map(p => p.item.name);
