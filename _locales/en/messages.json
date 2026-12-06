@@ -121,5 +121,11 @@
   },
   "invalidAddress": {
     "message": "Enter a valid http(s) address."
+  },
+  "noPermission": {
+    "message": "⚙️ Access to the Mealie server is missing. Open the settings and save again."
+  },
+  "reregistered": {
+    "message": "🔧 The extension was set up again for your Mealie server; reload the Mealie page."
   }
 }

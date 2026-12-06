@@ -28,13 +28,7 @@ document.getElementById("form").addEventListener("submit", event => {
         }
         // The content script runs on the Mealie server only. The browser keeps this registration across restarts.
         await chrome.scripting.unregisterContentScripts({ ids: ["mealie"] }).catch(() => {});
-        await chrome.scripting.registerContentScripts([{
-            id: "mealie",
-            matches: [pattern],
-            js: ["src/bulk.js", "src/content.js"],
-            runAt: "document_idle",
-            persistAcrossSessions: true,
-        }]);
+        await chrome.scripting.registerContentScripts([B.contentScript(pattern)]);
         statusEl.textContent = msg("saved");
     });
 });

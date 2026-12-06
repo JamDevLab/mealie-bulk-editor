@@ -86,7 +86,8 @@ try {
         set("password", ${JSON.stringify(PASSWORD)});
         document.querySelector("button[type=submit]").click();
     })()`);
-    await waitFor(`location.pathname.startsWith("/g/")`, "login redirect");
+    // A fresh Mealie sends the admin to a first-login setup page instead of /g/...; any page but /login means logged in.
+    await waitFor(`location.pathname !== "/login"`, "login redirect");
 
     await chrome.cdp("Page.navigate", { url: `${base}/g/${groupSlug}` });
     await waitFor(`[...document.querySelectorAll("a[href]")].filter(a => /\\/r\\/ci-/.test(a.getAttribute("href"))).length >= 3`, "recipe cards");

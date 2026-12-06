@@ -23,6 +23,16 @@ async function selfTest() {
         return show(msg("connectionFailed", [e.message]));
     }
 
+    // The content script registration lives in the browser, not in the settings; reloading a temporary
+    // add-on loses it. Register it again (no user gesture needed, the permission was granted before).
+    const pattern = B.originPattern(base);
+    const registered = await chrome.scripting.getRegisteredContentScripts({ ids: ["mealie"] });
+    if (!registered.length) {
+        if (!(await chrome.permissions.contains({ origins: [pattern] }))) return show(msg("noPermission"));
+        await chrome.scripting.registerContentScripts([B.contentScript(pattern)]);
+        show(msg("reregistered"));
+    }
+
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     // tab.url is only visible for sites the extension has access to, i.e. the Mealie server.
     if (!tab?.url || new URL(tab.url).origin !== new URL(base).origin) {

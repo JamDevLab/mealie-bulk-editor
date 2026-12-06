@@ -92,8 +92,8 @@ const mock = (lang, messages, demo) => `(() => {
         storage: { local: { get: async () => ({ mealieUrl: "${base}", mealieToken: "demo-token" }), set: async () => {} } },
         runtime: { onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
         tabs: { query: async () => [{ id: 1, url: "${base}/g/home" }], sendMessage: async () => ({ cards: demo.recipes.length }), create: () => {} },
-        permissions: { request: async () => true },
-        scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {} },
+        scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {}, getRegisteredContentScripts: async () => [{ id: "mealie" }] },
+        permissions: { request: async () => true, contains: async () => true },
     } });
     window.confirm = () => true;
     window.__patches = [];

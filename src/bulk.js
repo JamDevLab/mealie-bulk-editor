@@ -25,6 +25,15 @@ globalThis.MealieBulk = (() => {
 
     const api = (base, path) => `${base}/api/${path}`;
 
+    // Registration of the content script for the Mealie origin; the browser keeps it across restarts.
+    const contentScript = pattern => ({
+        id: "mealie",
+        matches: [pattern],
+        js: ["src/bulk.js", "src/content.js"],
+        runAt: "document_idle",
+        persistAcrossSessions: true,
+    });
+
     // Recipe slug from a card link like /g/home/r/potato-curry, else null.
     function slugFromHref(href) {
         let path;
@@ -99,5 +108,5 @@ globalThis.MealieBulk = (() => {
         return major < testedMajor || (major === testedMajor && minor <= testedMinor);
     }
 
-    return { TESTED_VERSION, normalizeBase, originPattern, api, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, runLimited, isTested };
+    return { TESTED_VERSION, normalizeBase, originPattern, api, contentScript, slugFromHref, findCards, summaryUrls, FIELD, changeOrganizers, runLimited, isTested };
 })();
