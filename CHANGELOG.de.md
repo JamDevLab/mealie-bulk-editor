@@ -6,6 +6,13 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Behoben
+
+- Nach einem Update oder Neuladen der Erweiterung zeigt ein offener Mealie-Tab nicht mehr den Fehler „Extension context invalidated“; das veraltete Panel verschwindet.
+- Das vorige Ergebnis bleibt nicht mehr stehen, während eine neue Aktion startet.
+
 ## [1.0.0] - 2026-12-06
 
 ### Hinzugefügt
@@ -19,5 +26,6 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 - Selbsttest im Popup: Verbindung, Token, Mealie-Version und erkannte Rezeptkacheln.
 - Englische und deutsche Oberfläche, Chrome und Firefox.
 
-[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/JamDevLab/mealie-bulk-editor/releases/tag/v1.0.0
