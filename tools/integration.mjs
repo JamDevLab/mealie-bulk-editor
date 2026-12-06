@@ -47,7 +47,7 @@ const mock = `(() => {
     Object.defineProperty(window, "chrome", { configurable: true, value: {
         i18n: { getMessage: (key, subs = []) => (messages[key]?.message ?? "").replace(/\\$(\\d)/g, (_, n) => subs[n - 1] ?? "") },
         storage: { local: { get: async () => ({ mealieUrl: ${JSON.stringify(base)}, mealieToken: ${JSON.stringify(token)} }) } },
-        runtime: { onMessage: { addListener: () => {} } },
+        runtime: { id: "test", onMessage: { addListener: () => {} } },
     } });
     window.confirm = () => true;
 })();`;

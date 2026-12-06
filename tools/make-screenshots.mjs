@@ -93,7 +93,7 @@ const mock = (lang, messages, demo) => `(() => {
     Object.defineProperty(window, "chrome", { configurable: true, value: {
         i18n: { getUILanguage: () => "${lang}", getMessage: (key, subs = []) => (messages[key]?.message ?? "").replace(/\\$(\\d)/g, (_, n) => subs[n - 1] ?? "") },
         storage: { local: { get: async () => ({ mealieUrl: "${base}", mealieToken: "demo-token" }), set: async () => {} } },
-        runtime: { onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
+        runtime: { id: "test", onMessage: { addListener: () => {} }, openOptionsPage: () => {} },
         tabs: { query: async () => [{ id: 1, url: "${base}/g/home" }], sendMessage: async () => ({ cards: demo.recipes.length }), create: () => {} },
         scripting: { registerContentScripts: async () => {}, unregisterContentScripts: async () => {}, getRegisteredContentScripts: async () => [{ id: "mealie" }] },
         permissions: { request: async () => true, contains: async () => true },
@@ -209,6 +209,9 @@ try {
         await chrome.eval(`document.querySelectorAll(".v-card button")[1].click()`);
         await waitFor(`document.querySelectorAll("[data-mbe-item]").length === 2`, "menu items");
         await chrome.screenshot(out("menu"), 1100, 700);
+        // Extension updated or reloaded: the old script removes its panel instead of throwing.
+        await chrome.eval(`delete chrome.runtime.id; document.body.append(document.createElement("div"))`);
+        await waitFor(`!document.getElementById("mealie-bulk-editor")`, "old panel removed");
 
         for (const [page, name, width] of [["popup", "popup", 324], ["options", "settings", 460]]) {
             const { identifier } = await chrome.cdp("Page.addScriptToEvaluateOnNewDocument", { source: mock(lang, messages, demo) });

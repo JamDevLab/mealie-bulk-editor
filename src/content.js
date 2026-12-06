@@ -518,6 +518,7 @@
     // Capture phase, so this runs before Vue's router link; buttons inside the card (⋮ menu) keep working.
     let menuFor = null;
     document.addEventListener("click", event => {
+        if (!alive()) return;
         // The marked card, not a tag chip link inside it.
         const card = event.target.closest?.("a[data-mbe-slug]");
         if (!card) return;
@@ -576,17 +577,31 @@
         );
     }
 
+    // After the extension is updated or reloaded, this old copy of the script stays in the page, but chrome.*
+    // throws "Extension context invalidated". It then removes its panel and stops; the new copy takes over.
+    let dead = false;
+    function alive() {
+        if (dead) return false;
+        if (chrome.runtime?.id) return true;
+        dead = true;
+        observer.disconnect();
+        host.remove();
+        style.remove();
+        return false;
+    }
+
     // Mealie renders cards and menus at any time (infinite scroll, navigation): re-check once per frame.
     let queued = false;
-    new MutationObserver(() => {
-        if (queued) return;
+    const observer = new MutationObserver(() => {
+        if (queued || !alive()) return;
         queued = true;
         requestAnimationFrame(() => {
             queued = false;
             decorate();
             extendMenu();
         });
-    }).observe(document.body, { childList: true, subtree: true });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
 
     // Self-test for the popup: how many recipe cards this page shows.
     chrome.runtime.onMessage.addListener((message, sender, reply) => {
