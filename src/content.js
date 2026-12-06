@@ -460,6 +460,7 @@
     // Runs one task per recipe with progress, then shows a summary with the names that failed.
     async function runForSelection(task, summaryKey, recipes) {
         busy = true;
+        setStatus(""); // the previous result must not look like the result of this run
         renderBar();
         try {
             const slugs = [...selected];
