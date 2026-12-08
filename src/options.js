@@ -38,5 +38,5 @@ document.getElementById("form").addEventListener("submit", event => {
 // About line: version from the manifest, licence, copyright and a link to the source code.
 {
     const source = Object.assign(document.createElement("a"), { href: "https://github.com/JamDevLab/mealie-bulk-editor", textContent: msg("sourceCode"), target: "_blank", rel: "noopener" });
-    document.getElementById("about").append(`${msg("extName")} ${chrome.runtime.getManifest().version} · AGPL-3.0-or-later · Copyright (C) 2026 JamDevLab · `, source);
+    document.getElementById("about").append(`${msg("extName")} ${chrome.runtime.getManifest().version} · Apache-2.0 · Copyright (C) 2026 JamDevLab · `, source);
 }

@@ -1,8 +1,8 @@
 # Third-party notices / Fremde Komponenten
 
-**English:** Mealie Bulk Editor includes the following third-party components in the extension (`src/content.js`). All licenses are compatible with the AGPL-3.0.
+**English:** Mealie Bulk Editor includes the following third-party components in the extension (`src/content.js`). All licenses are compatible with Apache-2.0.
 
-**Deutsch:** Mealie Bulk Editor enthält in der Erweiterung (`src/content.js`) die folgenden fremden Komponenten. Alle Lizenzen sind mit der AGPL-3.0 vereinbar.
+**Deutsch:** Mealie Bulk Editor enthält in der Erweiterung (`src/content.js`) die folgenden fremden Komponenten. Alle Lizenzen sind mit Apache-2.0 vereinbar.
 
 | Komponente / Component | Version | Lizenz / License | Copyright |
 |---|---|---|---|

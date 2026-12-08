@@ -9,7 +9,7 @@
 [English](README.md) · **Deutsch**
 
 [![Release](https://img.shields.io/github/v/release/JamDevLab/mealie-bulk-editor)](https://github.com/JamDevLab/mealie-bulk-editor/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![CI](https://github.com/JamDevLab/mealie-bulk-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/JamDevLab/mealie-bulk-editor/actions/workflows/ci.yml)
 
 </div>
@@ -135,7 +135,7 @@ Dieses Projekt wurde mit Hilfe von KI-Werkzeugen (Claude von Anthropic) entwicke
 
 ## Lizenz
 
-Mealie Bulk Editor steht unter der [GNU Affero General Public License v3.0](LICENSE) oder später (AGPL-3.0-or-later). Copyright (C) 2026 JamDevLab.
+Mealie Bulk Editor steht unter der [Apache License 2.0](LICENSE) (Apache-2.0). Copyright (C) 2026 JamDevLab.
 
 ### Marken
 

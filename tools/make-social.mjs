@@ -14,7 +14,7 @@ const CONFIG = {
   name: 'Mealie Bulk Editor',
   tag: 'Select many Mealie recipes at once',               // same text as in the README header
   sub: ['Tags, categories and delete in the overview'],
-  foot: ['AGPL-3.0', 'Chrome', 'Firefox'],  // shown after "Open source ·"
+  foot: ['Apache-2.0', 'Chrome', 'Firefox'],  // shown after "Open source ·"
   icon: 'docs/icon.svg',
   colors: { bg: '#0f1514', glow: '#1c332d', text: '#e6efec', accent: '#e58325', muted: '#8fa39d', frame: '#34453f' },
   // phones: 1-3 phone screenshots, centre first | watches: 1-3 round watch screenshots, centre first
