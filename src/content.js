@@ -69,14 +69,20 @@
         if (!loading.size || loadTimer) return;
         loadTimer = setTimeout(async () => {
             const batch = [...loading];
+            let failed = false;
             try {
                 for (const recipe of await summaries(batch)) categoriesBySlug.set(recipe.slug, recipe.recipeCategory || []);
-            } catch { /* chips are a convenience; try again on the next change */ }
+            } catch {
+                failed = true; // chips are a convenience: no message, just another try in 10 seconds
+            }
             for (const slug of batch) {
                 loading.delete(slug);
-                if (!categoriesBySlug.has(slug)) categoriesBySlug.set(slug, []);
+                if (!failed && !categoriesBySlug.has(slug)) categoriesBySlug.set(slug, []);
             }
-            loadTimer = null;
+            loadTimer = failed ? setTimeout(() => {
+                loadTimer = null;
+                decorate();
+            }, 10000) : null;
             decorate();
         }, 300);
     }
@@ -543,13 +549,15 @@
             setStatus(e.message, { kind: "error" });
             return;
         }
+        const allFound = recipes.length === selected.size;
         const names = recipes.map(r => r.name);
         const shown = names.slice(0, 5).join("\n") + (names.length > 5 ? "\n…" : "");
         if (!confirm(msg("confirmDelete", [String(recipes.length), shown]))) return;
         const results = await runForSelection(recipe => call(`recipes/${encodeURIComponent(recipe.slug)}`, { method: "DELETE" }), "deleteSummary", recipes);
         for (const r of results) if (r.ok) selected.delete(r.item.slug);
         saveSelection();
-        if (results.length && results.every(r => r.ok)) location.reload();
+        // The reload would wipe the message about recipes that failed or were not found.
+        if (allFound && results.length && results.every(r => r.ok)) location.reload();
     });
 
     // --- Clicks: in selection mode a click on a card selects it instead of opening the recipe.
