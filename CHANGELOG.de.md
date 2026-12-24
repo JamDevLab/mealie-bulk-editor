@@ -6,6 +6,11 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+### Behoben
+
+- Die Kategorien auf den Karten laden nach einer fehlgeschlagenen Anfrage erneut. Bisher blieben sie bis zum Neuladen der Seite leer.
+- Nach dem Löschen bleibt die Meldung über nicht gefundene Rezepte stehen.
+
 ### Geändert
 
 - Die Lizenz ist jetzt Apache-2.0 (vorher AGPL-3.0-or-later). Die Beitragsvereinbarung (CLA) entfällt. Frühere Releases bleiben unter ihrer Lizenz.
