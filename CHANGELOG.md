@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-30
+
 ### Fixed
 
 - The confirmation before deleting names all selected recipes, not only the first five. The browser may still cut off a very long list.
@@ -53,7 +55,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Self-test in the popup: connection, token, Mealie version and recognised recipe cards.
 - English and German user interface, Chrome and Firefox.
 
-[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.0...v1.0.1

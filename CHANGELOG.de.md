@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-30
+
 ### Behoben
 
 - Die Rückfrage vor dem Löschen nennt alle gewählten Rezepte, nicht nur die ersten fünf. Eine sehr lange Liste kann der Browser trotzdem abschneiden.
@@ -53,7 +55,8 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 - Selbsttest im Popup: Verbindung, Token, Mealie-Version und erkannte Rezeptkacheln.
 - Englische und deutsche Oberfläche, Chrome und Firefox.
 
-[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/JamDevLab/mealie-bulk-editor/compare/v1.0.0...v1.0.1
