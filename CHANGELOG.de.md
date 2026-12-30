@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen stehen hier. Das Format folgt [Keep a Changelog](
 
 ### Behoben
 
+- Die Rückfrage vor dem Löschen nennt alle gewählten Rezepte, nicht nur die ersten fünf. Eine sehr lange Liste kann der Browser trotzdem abschneiden.
 - Die Kategorien auf den Karten laden nach einer fehlgeschlagenen Anfrage erneut. Bisher blieben sie bis zum Neuladen der Seite leer.
 - Nach dem Löschen bleibt die Meldung über nicht gefundene Rezepte stehen.
 

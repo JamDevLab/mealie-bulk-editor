@@ -551,7 +551,8 @@
         }
         const allFound = recipes.length === selected.size;
         const names = recipes.map(r => r.name);
-        const shown = names.slice(0, 5).join("\n") + (names.length > 5 ? "\n…" : "");
+        // Browsers cut off very long dialogs, so many names share a line.
+        const shown = names.join(names.length > 15 ? " • " : "\n");
         if (!confirm(msg("confirmDelete", [String(recipes.length), shown]))) return;
         const results = await runForSelection(recipe => call(`recipes/${encodeURIComponent(recipe.slug)}`, { method: "DELETE" }), "deleteSummary", recipes);
         for (const r of results) if (r.ok) selected.delete(r.item.slug);

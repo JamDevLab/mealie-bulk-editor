@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The confirmation before deleting names all selected recipes, not only the first five. The browser may still cut off a very long list.
 - Category chips load again after a failed request instead of staying empty until the page is reloaded.
 - After deleting, the message about recipes that were not found stays visible.
 
